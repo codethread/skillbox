@@ -22,19 +22,19 @@ test("frozen rejects changed selection and contribution metadata without side ef
 		await put(upstream, "skills/alpha/SKILL.md", skill("alpha"));
 		await commit(upstream);
 		success(await run(f.client, f.cache, "add", "skills", source, "team", "--path", "skills"));
-		const configPath = join(f.client, "skillbox/config.json");
+		const configPath = join(f.client, ".skillbox/config.json");
 		const config = await json(configPath);
 		for (const [changed, code, hint] of [
-			[{ ...config, install: [] }, "LOCK_OUT_OF_DATE", "skillbox/lock.json"],
+			[{ ...config, install: [] }, "LOCK_OUT_OF_DATE", ".skillbox/lock.json"],
 			[
 				{ ...config, install: ["team", "constructor"] },
 				"LOCK_OUT_OF_DATE",
-				"skillbox/lock.json",
+				".skillbox/lock.json",
 			],
 			[
 				{ ...config, sources: [{ ...config.sources[0], ref: "different" }] },
 				"LOCK_OUT_OF_DATE",
-				"skillbox/lock.json",
+				".skillbox/lock.json",
 			],
 			[
 				{ sources: [{ ...config.sources[0], id: "other" }], install: ["other"] },
@@ -42,7 +42,7 @@ test("frozen rejects changed selection and contribution metadata without side ef
 				"Register it with add.",
 			],
 		] as const) {
-			await put(f.client, "skillbox/config.json", JSON.stringify(changed));
+			await put(f.client, ".skillbox/config.json", JSON.stringify(changed));
 			await rm(f.cache, { recursive: true, force: true });
 			const before = await snapshot(f.client);
 			const result = await run(f.client, f.cache, "sync", "--frozen");
@@ -56,15 +56,15 @@ test("frozen rejects changed selection and contribution metadata without side ef
 				),
 			).toBe(false);
 		}
-		await put(f.client, "skillbox/config.json", JSON.stringify(config));
-		const lockPath = join(f.client, "skillbox/lock.json");
+		await put(f.client, ".skillbox/config.json", JSON.stringify(config));
+		const lockPath = join(f.client, ".skillbox/lock.json");
 		const { installed, bundles, sources, version } = await json(lockPath);
 		const bytes = JSON.stringify({ installed, bundles, sources, version });
-		await put(f.client, "skillbox/lock.json", bytes);
+		await put(f.client, ".skillbox/lock.json", bytes);
 		const inode = (await stat(lockPath)).ino;
 		await rm(join(f.client, ".agents"), { recursive: true });
 		await rm(join(f.client, ".claude"), { recursive: true });
-		await rm(join(f.client, "skillbox/.local/install-state.json"));
+		await rm(join(f.client, ".skillbox/.local/install-state.json"));
 		expect(success(await run(f.client, f.cache, "sync", "--frozen"))).toMatchObject({
 			status: "synced",
 			installed: 1,

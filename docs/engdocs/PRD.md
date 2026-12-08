@@ -20,6 +20,8 @@ As a user, I want to compose publishable bundles from upstream and locally autho
 
 ### Select a workspace
 
+In the paths below, `skillbox/` denotes the selected tracking directory. See [Get started](../../README.md#get-started) for directory selection and new workspace setup.
+
 - **When** I run an operational command with `--workspace <dir>`,
 - **Then** `<dir>` selects the workspace for installed skills, the active config, and lockfiles, rather than selecting a config file,
 - **And** relative directories are resolved from the invocation directory; absolute directories are supported,

@@ -246,15 +246,15 @@ test("installed hashes converge, protect edits, and remove generated policy when
 	await put(f.source, "skills/authored/agents/openai.yaml", authored);
 	success(await run(f.client, f.cache, "add", "skills", f.source, "team", "--path", "skills"));
 	const before = await snapshot(f.client);
-	const lock = await readFile(join(f.client, "skillbox/lock.json"), "utf8");
-	const lockStat = await lstat(join(f.client, "skillbox/lock.json"));
+	const lock = await readFile(join(f.client, ".skillbox/lock.json"), "utf8");
+	const lockStat = await lstat(join(f.client, ".skillbox/lock.json"));
 	expect(success(await run(f.client, f.cache, "sync"))).toMatchObject({
 		status: "unchanged",
 		installed: 0,
 		unchanged: 2,
 	});
 	expect(await snapshot(f.client)).toEqual(before);
-	expect((await lstat(join(f.client, "skillbox/lock.json"))).mtimeMs).toBe(lockStat.mtimeMs);
+	expect((await lstat(join(f.client, ".skillbox/lock.json"))).mtimeMs).toBe(lockStat.mtimeMs);
 	const generatedPath = ".agents/skills/generated/agents/openai.yaml";
 	const generated = await readFile(join(f.client, generatedPath), "utf8");
 	await put(f.client, generatedPath, "policy: {allow_implicit_invocation: true}\n");
@@ -268,7 +268,7 @@ test("installed hashes converge, protect edits, and remove generated policy when
 		unchanged: 2,
 	});
 	expect(await snapshot(f.client)).toEqual(before);
-	expect(await readFile(join(f.client, "skillbox/lock.json"), "utf8")).toBe(lock);
+	expect(await readFile(join(f.client, ".skillbox/lock.json"), "utf8")).toBe(lock);
 	await put(f.source, "skills/generated/SKILL.md", skill("generated"));
 	await put(f.source, "skills/authored/SKILL.md", skill("authored"));
 	expect(success(await run(f.client, f.cache, "sync"))).toMatchObject({ installed: 2 });
@@ -331,7 +331,7 @@ test("a captured patch controls invocation policy without adding generated metad
 		changed: 1,
 		pendingIntents: 1,
 	});
-	const manifestPath = "skillbox/patches/team/original-dir/patch.toml";
+	const manifestPath = ".skillbox/patches/team/original-dir/patch.toml";
 	const manifest = parseToml(await readFile(join(f.client, manifestPath), "utf8"));
 	manifest.files = { "./SKILL.md": { intent: "Require explicit invocation for this consumer." } };
 	await put(f.client, manifestPath, stringifyToml(manifest));
@@ -356,7 +356,7 @@ test("a captured patch controls invocation policy without adding generated metad
 		changed: 0,
 	});
 	expect(success(await run(f.client, f.cache, "sync"))).toMatchObject({ status: "unchanged" });
-	await rm(join(f.client, "skillbox/patches/team"), { recursive: true });
+	await rm(join(f.client, ".skillbox/patches/team"), { recursive: true });
 	success(await run(f.client, f.cache, "sync"));
 	expect(await readdir(join(f.client, ".agents/skills/alpha"))).toEqual(["SKILL.md"]);
 });

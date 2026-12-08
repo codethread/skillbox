@@ -228,15 +228,15 @@ async function smokeInstall(directory: string, target: string): Promise<void> {
 	z.object({ installed: z.literal(1) }).parse(
 		invoke("add", "skillbox", join(directory, "source"), "testing", "--bundle", "testing"),
 	);
-	const config = await readFile(join(client, "skillbox/config.json"), "utf8");
-	const lock = await readFile(join(client, "skillbox/lock.json"), "utf8");
+	const config = await readFile(join(client, ".skillbox/config.json"), "utf8");
+	const lock = await readFile(join(client, ".skillbox/lock.json"), "utf8");
 	const installed = join(client, ".agents/skills/release-smoke");
 	assert.equal(await readFile(join(installed, "SKILL.md"), "utf8"), instructions);
 	await rm(join(client, ".agents"), { recursive: true });
 	await rm(join(client, ".claude/skills"));
 	assert.deepEqual(invoke("sync"), {
 		status: "synced",
-		config: "skillbox/config.json",
+		config: ".skillbox/config.json",
 		installed: 1,
 		unchanged: 0,
 		removed: 0,
@@ -252,13 +252,13 @@ async function smokeInstall(directory: string, target: string): Promise<void> {
 	);
 	assert.deepEqual(invoke("sync"), {
 		status: "unchanged",
-		config: "skillbox/config.json",
+		config: ".skillbox/config.json",
 		installed: 0,
 		unchanged: 1,
 		removed: 0,
 	});
-	assert.equal(await readFile(join(client, "skillbox/config.json"), "utf8"), config);
-	assert.equal(await readFile(join(client, "skillbox/lock.json"), "utf8"), lock);
+	assert.equal(await readFile(join(client, ".skillbox/config.json"), "utf8"), config);
+	assert.equal(await readFile(join(client, ".skillbox/lock.json"), "utf8"), lock);
 	assert.equal(await readFile(join(client, "skills-lock.json"), "utf8"), unrelatedLock);
 }
 

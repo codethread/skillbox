@@ -31,13 +31,17 @@ async function setup() {
 	return { ...f, source, url, pin };
 }
 async function annotate(root: string, bundle: string, directory = "original-dir") {
-	const path = join(root, "skillbox/patches", bundle, directory, "patch.toml");
+	const path = join(root, ".skillbox/patches", bundle, directory, "patch.toml");
 	const manifest = parse(await readFile(path, "utf8")) as {
 		files: Record<string, { intent: string }>;
 	};
 	for (const value of Object.values(manifest.files))
 		value.intent = "Intent for this consumer's policy.";
-	await put(root, join("skillbox/patches", bundle, directory, "patch.toml"), stringify(manifest));
+	await put(
+		root,
+		join(".skillbox/patches", bundle, directory, "patch.toml"),
+		stringify(manifest),
+	);
 }
 
 test("first prepare/capture never mutates source layout; ordered per-directory patches keep bytes/intents and supporting files", async () => {
@@ -46,17 +50,17 @@ test("first prepare/capture never mutates source layout; ordered per-directory p
 		await run(f.client, f.cache, "add", "skills", f.url, "team", "--path", "plugin/skills"),
 	);
 	const sourceBefore = await snapshot(f.source);
-	const lockBefore = await json(join(f.client, "skillbox/lock.json"));
+	const lockBefore = await json(join(f.client, ".skillbox/lock.json"));
 	const prepared = success(await run(f.client, f.cache, "patch", "prepare", "team"));
-	expect(prepared.workspace).toBe(join(f.client, "skillbox/.prepare/team/edit"));
+	expect(prepared.workspace).toBe(join(f.client, ".skillbox/.prepare/team/edit"));
 	expect(await readdir(join(prepared.editable, "skills"))).toEqual(["original-dir"]);
-	expect(await lstat(join(f.client, "skillbox/patches")).catch(() => undefined)).toBeUndefined();
+	expect(await lstat(join(f.client, ".skillbox/patches")).catch(() => undefined)).toBeUndefined();
 	expect(
 		success(
 			await run(f.client, f.cache, "patch", "capture", "team", "--from", prepared.workspace),
 		),
 	).toMatchObject({ status: "unchanged", changed: 0 });
-	expect(await lstat(join(f.client, "skillbox/patches")).catch(() => undefined)).toBeUndefined();
+	expect(await lstat(join(f.client, ".skillbox/patches")).catch(() => undefined)).toBeUndefined();
 	await put(prepared.editable, "skills/original-dir/SKILL.md", skill("alpha", "consumer policy"));
 	await put(prepared.editable, "skills/original-dir/references/guide.md", "consumer guide\n");
 	await put(prepared.editable, "skills/original-dir/binary.dat", new Uint8Array([0, 255, 7, 8]));
@@ -67,12 +71,12 @@ test("first prepare/capture never mutates source layout; ordered per-directory p
 		await run(f.client, f.cache, "patch", "capture", "team", "--from", prepared.workspace),
 	);
 	expect(captured).toMatchObject({ changed: 5, pendingIntents: 5 });
-	expect(captured.intentFiles).toEqual(["skillbox/patches/team/original-dir/patch.toml"]);
-	expect(await json(join(f.client, "skillbox/lock.json"))).toEqual(lockBefore);
+	expect(captured.intentFiles).toEqual([".skillbox/patches/team/original-dir/patch.toml"]);
+	expect(await json(join(f.client, ".skillbox/lock.json"))).toEqual(lockBefore);
 	failure(await run(f.client, f.cache, "sync"), "INTENT_REQUIRED");
 	await annotate(f.client, "team");
 	success(await run(f.client, f.cache, "sync"));
-	const pack = join(f.client, "skillbox/patches/team");
+	const pack = join(f.client, ".skillbox/patches/team");
 	expect(await readdir(pack)).toEqual(["original-dir"]);
 	const firstArtifacts = await snapshot(join(pack, "original-dir/changes"));
 	const firstManifest = parse(await readFile(join(pack, "original-dir/patch.toml"), "utf8")) as {
@@ -148,7 +152,7 @@ test("Git producer publishes its applied patches and native skills without its i
 			"--no-install",
 		),
 	);
-	await put(producer, "skillbox/published/native/SKILL.md", skill("native"));
+	await put(producer, ".skillbox/published/native/SKILL.md", skill("native"));
 	const producerPrepared = success(await run(producer, f.cache, "patch", "prepare", "published"));
 	await put(
 		producerPrepared.editable,
@@ -183,7 +187,7 @@ test("Git producer publishes its applied patches and native skills without its i
 	expect(await readFile(join(f.client, ".agents/skills/alpha/references/guide.md"), "utf8")).toBe(
 		"producer guide\n",
 	);
-	expect(await lstat(join(f.client, "skillbox/patches")).catch(() => undefined)).toBeUndefined();
+	expect(await lstat(join(f.client, ".skillbox/patches")).catch(() => undefined)).toBeUndefined();
 	const prepared = success(await run(f.client, f.cache, "patch", "prepare", "consumed"));
 	expect(
 		await readFile(join(prepared.pristine, "skills/original-dir/references/guide.md"), "utf8"),
@@ -199,13 +203,16 @@ test("Git producer publishes its applied patches and native skills without its i
 	await annotate(f.client, "consumed");
 	success(await run(f.client, f.cache, "sync"));
 	const ownManifest = parse(
-		await readFile(join(f.client, "skillbox/patches/consumed/original-dir/patch.toml"), "utf8"),
+		await readFile(
+			join(f.client, ".skillbox/patches/consumed/original-dir/patch.toml"),
+			"utf8",
+		),
 	) as { files: Record<string, unknown> };
 	expect(Object.keys(ownManifest.files)).toEqual(["./SKILL.md"]);
 	const before = await snapshot(f.client);
 	await put(f.source, "plugin/skills/original-dir/references/guide.md", "upstream moved\n");
 	await commit(f.source);
-	await put(producer, "skillbox/published/native/SKILL.md", skill("native", "producer moved"));
+	await put(producer, ".skillbox/published/native/SKILL.md", skill("native", "producer moved"));
 	await commit(producer);
 	await rm(f.cache, { recursive: true, force: true });
 	await rm(join(f.client, ".agents"), { recursive: true });
@@ -246,7 +253,7 @@ test("explicit update stages pins, retains conflict candidate for manual repair 
 	await annotate(f.client, "team");
 	success(await run(f.client, f.cache, "sync"));
 	const before = await snapshot(f.client);
-	const lockBefore = await json(join(f.client, "skillbox/lock.json"));
+	const lockBefore = await json(join(f.client, ".skillbox/lock.json"));
 	await put(
 		f.source,
 		"plugin/skills/original-dir/SKILL.md",
@@ -297,11 +304,11 @@ test("explicit update stages pins, retains conflict candidate for manual repair 
 			"original-dir/references/guide.md=original-dir/references/renamed.md",
 		),
 	);
-	const lockAfter = await json(join(f.client, "skillbox/lock.json"));
+	const lockAfter = await json(join(f.client, ".skillbox/lock.json"));
 	expect(Object.values(lockAfter.sources)[0]).toMatchObject({ pin: { revision } });
 	expect(lockAfter.installed).toEqual(lockBefore.installed);
 	const manifest = parse(
-		await readFile(join(f.client, "skillbox/patches/team/original-dir/patch.toml"), "utf8"),
+		await readFile(join(f.client, ".skillbox/patches/team/original-dir/patch.toml"), "utf8"),
 	) as { files: Record<string, { intent: string }> };
 	expect(manifest.files["./references/renamed.md"]!.intent).toBe(
 		"Intent for this consumer's policy.",
@@ -340,7 +347,7 @@ test("capture rejects tampered pristine/outside files and malformed patch metada
 			"prepare",
 			"team",
 			"--output",
-			"skillbox/.prepare/team/another",
+			".skillbox/.prepare/team/another",
 		),
 	);
 	await put(second.editable, "outside.md", "not a skill");
@@ -351,7 +358,7 @@ test("capture rejects tampered pristine/outside files and malformed patch metada
 	expect(await snapshot(f.client)).toEqual(before);
 	await put(
 		f.client,
-		"skillbox/patches/team/original-dir/patch.toml",
+		".skillbox/patches/team/original-dir/patch.toml",
 		'schema=1\n[files."./SKILL.md"]\nintent="x"\n[[patches]]\ntarget="./SKILL.md"\npatch="../../escape.patch"\n',
 	);
 	before = await snapshot(f.client);

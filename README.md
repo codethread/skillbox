@@ -15,6 +15,8 @@ npx skillbox add skills codethread/agents development --path skillbox/dev
 
 Here `development` is your destination bundle. Both source directories contribute skills to it; their skill names must not collide.
 
+The first `add` creates `.skillbox/` in a new workspace. If `skillbox/` already exists, Skillbox uses it in place; use that name for the paths and ignore rules below. If both directories exist, workspace commands abort rather than choosing one or merging their contents. Each imported Skillbox repository follows the same rule independently.
+
 Skills and their supporting files install into `.agents/skills/`; `.claude/skills` links to that directory. After cloning a configured project, install dependencies and restore its skills:
 
 ```sh
@@ -42,11 +44,11 @@ skillbox add skillbox owner/team development --bundle coding --bundle review \
 
 Both commands accept `--ref <ref>`. Omit `--bundle` to import every published bundle from a local or remote Skillbox source, regardless of what that source installs. Omit selectors to include all skills. Raw `skills` contributions accept either repeated `--pick` or repeated `--omit`, not both. For `skillbox` contributions, each upstream bundle can use pick or omit, but not both. Missing names and collisions fail rather than silently skipping or overwriting skills.
 
-Author shared project skills at `skillbox/development/<skill>/SKILL.md`, with supporting files alongside them. In shared config, that native directory contributes to the same `development` bundle automatically; it can coexist with imported contributions.
+Author shared project skills at `.skillbox/development/<skill>/SKILL.md`, with supporting files alongside them. In shared config, that native directory contributes to the same `development` bundle automatically; it can coexist with imported contributions.
 
 ## Publish separately from installation
 
-`skillbox/config.json` defines imported contributions and a separate installation list:
+`.skillbox/config.json` defines imported contributions and a separate installation list:
 
 ```json
 {
@@ -70,13 +72,13 @@ Author shared project skills at `skillbox/development/<skill>/SKILL.md`, with su
 }
 ```
 
-Every shared composed bundle is publishable, whether or not it appears in `install`. Native bundles such as `skillbox/local/` are publishable too; a native-only producer needs no config. The name `local` is a convention, not access control. Imports read only the producer's shared config, lock, and patches, never its personal setup.
+Every shared composed bundle is publishable, whether or not it appears in `install`. Native bundles such as `.skillbox/local/` are publishable too; a native-only producer needs no config. The name `local` is a convention, not access control. Imports read only the producer's shared config, lock, and patches, never its personal setup.
 
 `add` selects the destination for installation by default. Use `--no-install` to add a publishable contribution without changing `install`. Edit `install` and run `sync` to change what this project uses; an empty list installs no bundles without removing their exports. A local Skillbox source such as `"."` can compose other bundles in this repository; composition cycles fail.
 
 ## Try personal skills
 
-Add the [private ignore rules](#what-to-commit). Create `skillbox/.local/config.json` to choose your own installation without changing the shared setup. It selects personal config instead of `config.json`, without merging either file. Import `"."` to include shared bundles explicitly:
+Add the [private ignore rules](#what-to-commit). Create `.skillbox/.local/config.json` to choose your own installation without changing the shared setup. It selects personal config instead of `config.json`, without merging either file. Import `"."` to include shared bundles explicitly:
 
 ```json
 {
@@ -102,9 +104,9 @@ This example imports all shared bundles, omits `poteto-mode` from `pstack`, and 
 
 Run `skillbox sync`. The first personal sync resolves its own Git pins; shared producer pins and patches remain authoritative. Later additions that need new pins use `add`. Commands that mutate state report the selected config path.
 
-Personal config, lock, patches, and installation state live under `skillbox/.local/`. Both configs use `skillbox/.prepare/` for prepared edits. Capture with the same config active as when you prepared the edit.
+Personal config, lock, patches, and installation state live under `.skillbox/.local/`. Both configs use `.skillbox/.prepare/` for prepared edits. Capture with the same config active as when you prepared the edit.
 
-To return to the shared installation, move `skillbox/.local/config.json` out of that path and run sync. Restore it and sync to resume your personal setup. Keep the rest of `.local/` through both switches.
+To return to the shared installation, move `.skillbox/.local/config.json` out of that path and run sync. Restore it and sync to resume your personal setup. Keep the rest of `.local/` through both switches.
 
 ## Published workflow skills
 
@@ -146,17 +148,17 @@ Instructions and references are built into the CLI. No checkout or network is ne
 
 ## What to commit
 
-Commit shared `skillbox/config.json`, `skillbox/lock.json`, authored bundles, and any `skillbox/patches/<bundle>/<skill>/patch.toml` files with their `changes/` payloads. Include dependency changes and shared ignore rules. Keep personal sources outside the repository or in a separately ignored directory.
+Commit shared `.skillbox/config.json`, `.skillbox/lock.json`, authored bundles, and any `.skillbox/patches/<bundle>/<skill>/patch.toml` files with their `changes/` payloads. Include dependency changes and shared ignore rules. Keep personal sources outside the repository or in a separately ignored directory.
 
 Edit owned sources or prepared skills, not generated installations. Capture wanted edits before deleting a preparation workspace. Add these rules to `.gitignore`, or use Git's private `info/exclude` for a personal opt-in. Skillbox edits neither file:
 
 ```gitignore
 /.agents/skills/
 /.claude/skills
-/skillbox/.prepare/
-/skillbox/.local/
+/.skillbox/.prepare/
+/.skillbox/.local/
 ```
 
-`skillbox/.local/install-state.json` tracks the physical installation across shared and personal syncs. Keep it when switching configs.
+`.skillbox/.local/install-state.json` tracks the physical installation across shared and personal syncs. Keep it when switching configs.
 
 See [release history](CHANGELOG.md), also available through `skillbox changelog`.

@@ -146,7 +146,7 @@
 					"path": "skillbox/local/release"
 				}
 			],
-			"sourceHash": "d21dc285858ab5963960ef1c91b36a73f305236dbaa4aa08bb32bb9fcd6cbe07"
+			"sourceHash": "06060203931ebc3205e54dcfc2d18bb7a9c6109bc61d941aab6c6f4155b9fabc"
 		},
 		"pstack": {
 			"members": [
@@ -607,7 +607,7 @@
 		"release": {
 			"bundle": "local",
 			"directory": "release",
-			"hash": "eaeefdf30fd73a9dedf4115ce4e1277740c10fc305e039e155111fc10ca7f733"
+			"hash": "0ef151f8a564e2d8d35771533bff8666901ecacfc9a2b211be10b5411594552e"
 		},
 		"architect": {
 			"bundle": "pstack",

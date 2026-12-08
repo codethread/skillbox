@@ -17,17 +17,11 @@ import { exportIds, isLocalSource, type Bundles } from "../workspace/bundles.ts"
 import { contributionIdentity, type Config } from "../workspace/config.ts";
 import { emptyLock, jsonText, lockSchema, readLock, type Lock } from "../workspace/lock.ts";
 import { z } from "zod";
-import {
-	selectWorkspace,
-	sharedPaths,
-	localPaths,
-	type WorkspaceContext,
-} from "../workspace/context.ts";
+import { selectWorkspace, workspacePaths, type WorkspaceContext } from "../workspace/context.ts";
 import { applyInvocationPolicy } from "../workspace/invocation.ts";
 import { readOptional, regularPath, statOptional } from "../workspace/paths.ts";
 import { publish } from "../workspace/publish.ts";
 
-export const receiptPath = "skillbox/.local/install-state.json";
 const receiptSchema = z.strictObject({
 	version: z.literal(1),
 	owner: z.enum(["shared", "local"]),
@@ -193,7 +187,7 @@ export async function reconcile(
 		const sameConfig =
 			!writeConfig || (await readOptional(join(root, paths.config))) === configText;
 		if (
-			(await readOptional(join(root, receiptPath))) === receiptText &&
+			(await readOptional(join(root, paths.receipt))) === receiptText &&
 			(frozen || jsonText(current) === nextText) &&
 			sameConfig &&
 			unchanged === Object.keys(next.installed).length &&
@@ -207,16 +201,16 @@ export async function reconcile(
 				unchanged,
 				removed: 0,
 			};
-		await mkdir(dirname(join(staging, receiptPath)), { recursive: true });
+		await mkdir(dirname(join(staging, paths.receipt)), { recursive: true });
 		const targets = [".agents/skills", ".claude/skills"];
 		if (!frozen) {
 			await writeFile(join(staging, paths.lock), nextText);
 			targets.push(paths.lock);
 		}
-		await writeFile(join(staging, receiptPath), receiptText);
+		await writeFile(join(staging, paths.receipt), receiptText);
 		await mkdir(join(staging, ".claude"));
 		await symlink("../.agents/skills", join(staging, ".claude/skills"));
-		targets.push(receiptPath);
+		targets.push(paths.receipt);
 		if (writeConfig) {
 			await writeFile(join(staging, paths.config), configText);
 			targets.push(paths.config);
@@ -293,7 +287,7 @@ async function hasClaudeLink(root: string): Promise<boolean> {
 
 export async function installationState(context: WorkspaceContext): Promise<InstallationReceipt> {
 	const { root, paths, lock } = context;
-	const text = await readOptional(await regularPath(root, receiptPath));
+	const text = await readOptional(await regularPath(root, paths.receipt));
 	let receipt: InstallationReceipt;
 	if (text !== undefined) {
 		try {
@@ -301,13 +295,15 @@ export async function installationState(context: WorkspaceContext): Promise<Inst
 		} catch (cause) {
 			throw responseError(
 				"INSTALL_STATE_INVALID",
-				`Invalid ${receiptPath}.`,
-				{ input: receiptPath },
+				`Invalid ${paths.receipt}.`,
+				{ input: paths.receipt },
 				cause,
 			);
 		}
 	} else {
-		const privateLock = await statOptional(join(root, localPaths.lock));
+		const privateLock = await statOptional(
+			join(root, workspacePaths(paths.directory, "local").lock),
+		);
 		const output = join(root, ".agents/skills");
 		const outputEntry = await statOptional(output);
 		if (outputEntry && !outputEntry.isDirectory())
@@ -319,14 +315,14 @@ export async function installationState(context: WorkspaceContext): Promise<Inst
 		if (privateLock && outputEntry && (await readdir(output)).length)
 			throw responseError(
 				"INSTALL_STATE_MISSING",
-				`Missing ${receiptPath} for an existing personal installation.`,
-				{ input: receiptPath },
+				`Missing ${paths.receipt} for an existing personal installation.`,
+				{ input: paths.receipt },
 			);
 		const shared = privateLock
 			? undefined
 			: paths.kind === "shared"
 				? lock
-				: await readLock(root, sharedPaths.lock);
+				: await readLock(root, workspacePaths(paths.directory, "shared").lock);
 		receipt = {
 			version: 1,
 			owner: "shared",

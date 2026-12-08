@@ -3,7 +3,6 @@ import { z } from "zod";
 import { readOptional } from "./paths.ts";
 import { responseError } from "../response.ts";
 
-export const configPath = "skillbox/config.json";
 export const bundleSchema = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/);
 export const relativePathSchema = z
 	.string()

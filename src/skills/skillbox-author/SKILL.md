@@ -5,13 +5,15 @@ description: Author or compose a publishable Skillbox bundle, keep producer and 
 
 # Author Skillbox bundles
 
+Examples use `.skillbox/`, the default for new workspaces. If the repository already has `skillbox/`, use it instead. If both exist, stop and resolve the conflict.
+
 Edit owned sources, not generated installations. Propose changes useful to all consumers to the shared producer's maintainer. Keep project-specific changes in the consumer. Author a complementary skill or use `skillbox-patch` to customize an imported skill with intent.
 
-For personal experiments, load `skillbox skills get skillbox-configure`. Keep personal sources outside the repository or in a separately ignored directory, then add them explicitly to local config. Native `skillbox/<id>/` bundles are shared exports, even when named `local`.
+For personal experiments, load `skillbox skills get skillbox-configure`. Keep personal sources outside the repository or in a separately ignored directory, then add them explicitly to local config. Native `.skillbox/<id>/` bundles are shared exports, even when named `local`.
 
 ## Author native skills
 
-1. Inspect existing bundle conventions. Create `skillbox/<id>/<skill-name>/SKILL.md`, with supporting resources inside that skill directory. Prefer lowercase kebab-case matching the frontmatter name for new skills. Preserve original directories and names when importing existing skills.
+1. Inspect existing bundle conventions. Create `.skillbox/<id>/<skill-name>/SKILL.md`, with supporting resources inside that skill directory. Prefer lowercase kebab-case matching the frontmatter name for new skills. Preserve original directories and names when importing existing skills.
 2. Give `SKILL.md` YAML `name` and `description`. Explain when to load it, give actionable instructions and observable completion criteria, and link detailed references relative to `SKILL.md`.
 3. For a starter with a supporting resource, load:
 
@@ -21,7 +23,7 @@ For personal experiments, load `skillbox skills get skillbox-configure`. Keep pe
 
 A native directory implicitly contributes to its shared bundle id. It can coexist with imported contributions of the same id, provided skill names do not collide. A native-only producer needs no config or npm package.
 
-Use `local` for repository-specific maintainer skills, such as `skillbox/local/release/SKILL.md`, and include `local` in `install` if this repository uses them. The name is a convention, not access control. Native bundles remain publishable regardless of installation selection.
+Use `local` for repository-specific maintainer skills, such as `.skillbox/local/release/SKILL.md`, and include `local` in `install` if this repository uses them. The name is a convention, not access control. Native bundles remain publishable regardless of installation selection.
 
 ## Compose without copying
 
@@ -32,7 +34,7 @@ skillbox add skills owner/toolkit development --path skills --pick review --no-i
 skillbox add skillbox owner/team development --bundle coding --no-install
 ```
 
-Both contributions join shared `development`, alongside any `skillbox/development/` native skills. Use pick or omit to exclude unwanted members; collisions fail. Commit `skillbox/config.json` and `skillbox/lock.json`. Unchanged imports need no patch directories. Load `skillbox-configure` for selectors and personal composition.
+Both contributions join shared `development`, alongside any `.skillbox/development/` native skills. Use pick or omit to exclude unwanted members; collisions fail. Commit `.skillbox/config.json` and `.skillbox/lock.json`. Unchanged imports need no patch directories. Load `skillbox-configure` for selectors and personal composition.
 
 All shared composed bundles are publishable; `install` only chooses which this project uses. Consumers read shared config, lock, and patches, never personal state. A producer may publish several bundles while installing only its maintainer bundle, or none at all. Consumers select named bundles or omit `--bundle` for all exports. Consumer patches and per-file intent stay consumer-owned.
 

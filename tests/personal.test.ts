@@ -245,6 +245,7 @@ test("filesystem and Git producers ignore their personal config and retain neste
 		await commit(raw);
 		const producer = join(f.root, "producer");
 		const producerUrl = await repository(producer);
+		await mkdir(join(producer, "skillbox"));
 		success(
 			await run(
 				producer,
@@ -306,16 +307,19 @@ test("personal patch and update leave shared config, lock and patches untouched"
 		await put(raw, "skills/alpha/SKILL.md", skill("alpha", "original"));
 		await commit(raw);
 		success(await run(f.client, f.cache, "add", "skills", url, "shared", "--path", "skills"));
-		const sharedConfig = await readFile(join(f.client, "skillbox/config.json"), "utf8");
-		const sharedLock = await readFile(join(f.client, "skillbox/lock.json"), "utf8");
-		await localConfig(
+		const sharedConfig = await readFile(join(f.client, ".skillbox/config.json"), "utf8");
+		const sharedLock = await readFile(join(f.client, ".skillbox/lock.json"), "utf8");
+		await put(
 			f.client,
-			[{ type: "skills", id: "personal", source: url, path: "skills" }],
-			["personal"],
+			".skillbox/.local/config.json",
+			JSON.stringify({
+				sources: [{ type: "skills", id: "personal", source: url, path: "skills" }],
+				install: ["personal"],
+			}),
 		);
 		success(await run(f.client, f.cache, "sync"));
 		const update = success(await run(f.client, f.cache, "update", "personal"));
-		expect(update.workspace).toContain("skillbox/.prepare/personal/update-");
+		expect(update.workspace).toContain(".skillbox/.prepare/personal/update-");
 		const prepared = success(await run(f.client, f.cache, "patch", "prepare", "personal"));
 		await put(prepared.editable, "skills/alpha/SKILL.md", skill("alpha", "private change"));
 		const captured = success(
@@ -330,13 +334,15 @@ test("personal patch and update leave shared config, lock and patches untouched"
 			),
 		);
 		expect(captured.changed).toBeGreaterThan(0);
-		expect(captured.intentFiles).toEqual(["skillbox/.local/patches/personal/alpha/patch.toml"]);
+		expect(captured.intentFiles).toEqual([
+			".skillbox/.local/patches/personal/alpha/patch.toml",
+		]);
 		expect(await readFile(join(f.client, captured.intentFiles[0]), "utf8")).toContain(
 			'intent = ""',
 		);
-		expect(await readdir(join(f.client, "skillbox"))).not.toContain("patches");
-		expect(await readFile(join(f.client, "skillbox/config.json"), "utf8")).toBe(sharedConfig);
-		expect(await readFile(join(f.client, "skillbox/lock.json"), "utf8")).toBe(sharedLock);
+		expect(await readdir(join(f.client, ".skillbox"))).not.toContain("patches");
+		expect(await readFile(join(f.client, ".skillbox/config.json"), "utf8")).toBe(sharedConfig);
+		expect(await readFile(join(f.client, ".skillbox/lock.json"), "utf8")).toBe(sharedLock);
 	} finally {
 		await rm(f.root, { recursive: true, force: true });
 	}

@@ -63,7 +63,7 @@ test("npm CLI preserves structured subset errors under Node without changing man
 			"name: base-only",
 		);
 		await writeFile(
-			join(cwd, "skillbox/config.json"),
+			join(cwd, ".skillbox/config.json"),
 			`${JSON.stringify(
 				{
 					sources: [

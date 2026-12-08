@@ -4,7 +4,6 @@ import { contributionSchema, relativePathSchema, bundleSchema } from "./config.t
 import { readOptional } from "./paths.ts";
 import { responseError } from "../response.ts";
 
-export const lockPath = "skillbox/lock.json";
 export const pinSchema = z.discriminatedUnion("type", [
 	z.strictObject({
 		type: z.literal("git"),

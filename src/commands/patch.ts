@@ -15,7 +15,11 @@ import {
 import { discover, isLocalSource, type Bundles } from "../workspace/bundles.ts";
 import { bundleSchema, contributionIdentity, refSchema, type Config } from "../workspace/config.ts";
 import { jsonText, lockSchema, type Lock } from "../workspace/lock.ts";
-import { selectWorkspace, type WorkspaceSnapshot } from "../workspace/context.ts";
+import {
+	selectWorkspace,
+	trackingDirectories,
+	type WorkspaceSnapshot,
+} from "../workspace/context.ts";
 import { regularPath, statOptional } from "../workspace/paths.ts";
 import { publish } from "../workspace/publish.ts";
 
@@ -288,7 +292,7 @@ export async function patchCapture(
 				const outputMembers = await discover(
 					join(probe, "skills"),
 					".",
-					`skillbox/${input.bundle}`,
+					`${paths.directory}/${input.bundle}`,
 				);
 				candidate.bundles = {
 					...candidate.bundles,
@@ -440,13 +444,14 @@ async function preparedDirectory(
 		ancestor = dirname(ancestor);
 	}
 	const destination = join(await realpath(ancestor), ...missing);
-	const tracking = join(root, "skillbox");
+	const trackingRoots = trackingDirectories.map((name) => join(root, name));
 	for (const path of new Set([directory, destination])) {
-		if (path !== tracking && !path.startsWith(tracking + sep)) continue;
+		if (!trackingRoots.some((tracking) => path === tracking || path.startsWith(tracking + sep)))
+			continue;
 		if (!path.startsWith(join(root, paths.prepare) + sep))
 			throw responseError(
 				"DESTINATION_INVALID",
-				`Use ${paths.prepare}/<bundle>/ or a directory outside skillbox/ tracking files.`,
+				`Use ${paths.prepare}/<bundle>/ or a location outside both tracking directories.`,
 				{ input: output },
 			);
 		await regularPath(root, relative(root, path).split(sep).join("/"));

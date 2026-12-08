@@ -297,16 +297,16 @@ test("producer ownership validates shared paths without inspecting private or pr
 				"--no-install",
 			),
 		);
-		await mkdir(join(producer, "skillbox/patches"));
-		await symlink("patches", join(producer, "skillbox/.prepare"));
-		await put(producer, "skillbox/.local/config.json", "{invalid");
-		await symlink("../patches", join(producer, "skillbox/.local/patches"));
-		await symlink("missing.json", join(producer, "skillbox/.local/lock.json"));
+		await mkdir(join(producer, ".skillbox/patches"));
+		await symlink("patches", join(producer, ".skillbox/.prepare"));
+		await put(producer, ".skillbox/.local/config.json", "{invalid");
+		await symlink("../patches", join(producer, ".skillbox/.local/patches"));
+		await symlink("missing.json", join(producer, ".skillbox/.local/lock.json"));
 		success(
 			await run(f.client, f.cache, "add", "skillbox", producer, "team", "--bundle", "team"),
 		);
-		await rename(join(producer, "skillbox/patches"), join(producer, "patch-store"));
-		await symlink("../patch-store", join(producer, "skillbox/patches"));
+		await rename(join(producer, ".skillbox/patches"), join(producer, "patch-store"));
+		await symlink("../patch-store", join(producer, ".skillbox/patches"));
 		const before = await snapshot(f.client);
 		const producerBefore = await snapshot(producer);
 		failure(await run(f.client, f.cache, "sync"), "SOURCE_PATH_UNSAFE");

@@ -5,6 +5,8 @@ description: Configure shared or personal Skillbox bundles, choose what to insta
 
 # Configure Skillbox
 
+Examples use `.skillbox/`, the default for new workspaces. If the repository already has `skillbox/`, use it instead. If both exist, stop and resolve the conflict.
+
 Use `skillbox --help` and the selected command's `--help` for current syntax. Operational results are JSON with `success`, `data`, and `errors`; inspect failures before retrying. For unmanaged existing installations or `MIGRATION_REQUIRED`, load `skillbox skills get skillbox-migrate` first.
 
 ## Choose how to run it
@@ -21,7 +23,7 @@ Use `npx skillbox` in a terminal or `skillbox` in package scripts, for example `
 
 ## Compose, then select installation
 
-1. Select `skillbox/.local/config.json` if present, otherwise `skillbox/config.json`. Inspect its matching lock and patches, shared native bundles, `.agents/skills/`, and `.claude/skills`. Preserve unmanaged skills and existing tracking files. Before setting up personal skills, load `skillbox skills file skillbox-configure references/configuration.md` for explicit shared imports, private paths, and ignore rules.
+1. Select `.skillbox/.local/config.json` if present, otherwise `.skillbox/config.json`. Inspect its matching lock and patches, shared native bundles, `.agents/skills/`, and `.claude/skills`. Preserve unmanaged skills and existing tracking files. Before setting up personal skills, load `skillbox skills file skillbox-configure references/configuration.md` for explicit shared imports, private paths, and ignore rules.
 2. Choose a destination bundle id and the source layout:
 
     ```sh
@@ -33,7 +35,7 @@ Use `npx skillbox` in a terminal or `skillbox` in package scripts, for example `
       --pick '{"coding":["typescript"]}' --omit '{"review":["legacy"]}'
     ```
 
-3. Each command adds a contribution to `development` in the active config; several sources can contribute to the same id. Shared config includes native `skillbox/development/<skill>/SKILL.md` members automatically. Personal config includes only explicit contributions. Names must not collide. Include supporting files within each skill directory.
+3. Each command adds a contribution to `development` in the active config; several sources can contribute to the same id. Shared config includes native `.skillbox/development/<skill>/SKILL.md` members automatically. Personal config includes only explicit contributions. Names must not collide. Include supporting files within each skill directory.
 4. Add selects the destination in `install` by default. Use `--no-install` to contribute without changing that list. Omit `--bundle` to import all published bundles from a local or remote Skillbox source, regardless of its installation. Both source types accept `--ref`. For selectors and the config shape, load:
 
     ```sh

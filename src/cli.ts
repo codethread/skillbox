@@ -118,7 +118,10 @@ patch
 	.command("prepare")
 	.description("Create pristine and editable copies of the pinned patched source.")
 	.argument("<bundle>")
-	.option("--output <dir>", "new editing directory (default: skillbox/.prepare/<bundle>/edit)")
+	.option(
+		"--output <dir>",
+		"new editing directory (default: .prepare/<bundle>/edit under the tracking directory)",
+	)
 	.action(async (bundle, options) => {
 		const cwd = process.cwd();
 		writeJson(

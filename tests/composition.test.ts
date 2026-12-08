@@ -138,8 +138,8 @@ test("selector, contribution and installation collisions fail atomically; repeat
 	await put(source, "skillbox/b/beta/SKILL.md", skill("beta"));
 	success(await run(f.client, f.cache, "add", "skillbox", source, "team", "--bundle", "a"));
 	success(await run(f.client, f.cache, "add", "skillbox", source, "team", "--bundle", "b"));
-	expect((await json(join(f.client, "skillbox/config.json"))).sources).toHaveLength(1);
-	expect((await json(join(f.client, "skillbox/config.json"))).sources[0].bundles).toEqual([
+	expect((await json(join(f.client, ".skillbox/config.json"))).sources).toHaveLength(1);
+	expect((await json(join(f.client, ".skillbox/config.json"))).sources[0].bundles).toEqual([
 		"a",
 		"b",
 	]);
@@ -188,9 +188,9 @@ test("selector, contribution and installation collisions fail atomically; repeat
 		"INVALID_INPUT",
 	);
 	expect(await snapshot(f.client)).toEqual(before);
-	const config = await json(join(f.client, "skillbox/config.json"));
+	const config = await json(join(f.client, ".skillbox/config.json"));
 	config.sources.push(config.sources[0]);
-	await put(f.client, "skillbox/config.json", JSON.stringify(config));
+	await put(f.client, ".skillbox/config.json", JSON.stringify(config));
 	before = await snapshot(f.client);
 	failure(await run(f.client, f.cache, "sync"), "CONFIG_INVALID");
 	expect(await snapshot(f.client)).toEqual(before);
@@ -213,12 +213,12 @@ test("native producers need no config, local cross-bundle composition works, sel
 			"--no-install",
 		),
 	);
-	await put(f.client, "skillbox/b/owned/SKILL.md", skill("beta"));
+	await put(f.client, ".skillbox/b/owned/SKILL.md", skill("beta"));
 	success(
 		await run(f.client, f.cache, "add", "skillbox", ".", "b", "--bundle", "a", "--bundle", "b"),
 	);
 	expect((await readdir(join(f.client, ".agents/skills"))).sort()).toEqual(["alpha", "beta"]);
-	const config = await json(join(f.client, "skillbox/config.json"));
+	const config = await json(join(f.client, ".skillbox/config.json"));
 	expect(config.install).toEqual(["b"]);
 	const before = await snapshot(f.client);
 	failure(
@@ -265,7 +265,7 @@ test("plain Git pins restore cold after upstream moves; nested Git exports unins
 		),
 	);
 	expect((await readdir(join(f.client, ".agents/skills"))).sort()).toEqual(["alpha", "native"]);
-	const lock = await json(join(f.client, "skillbox/lock.json"));
+	const lock = await json(join(f.client, ".skillbox/lock.json"));
 	expect(Object.values(lock.sources)[0]).toMatchObject({ pin: { revision: producerPin } });
 	expect(
 		lock.bundles.consumer.members.find((member: { name: string }) => member.name === "alpha"),
@@ -287,10 +287,10 @@ test("plain Git pins restore cold after upstream moves; nested Git exports unins
 	expect(await readFile(join(f.client, ".agents/skills/native/SKILL.md"), "utf8")).not.toContain(
 		"moved producer head",
 	);
-	expect(await json(join(f.client, "skillbox/lock.json"))).toEqual(lock);
+	expect(await json(join(f.client, ".skillbox/lock.json"))).toEqual(lock);
 	// Updating just the producer pin still respects its committed nested raw pin.
 	const candidate = success(await run(f.client, f.cache, "update", "consumer"));
-	expect(await json(join(f.client, "skillbox/lock.json"))).toEqual(lock);
+	expect(await json(join(f.client, ".skillbox/lock.json"))).toEqual(lock);
 	success(
 		await run(f.client, f.cache, "patch", "capture", "consumer", "--from", candidate.workspace),
 	);
@@ -340,7 +340,7 @@ test("workspace and unmanaged safety, raw symlink rejection, missing producer lo
 			"client",
 		),
 	);
-	expect((await json(join(f.client, "skillbox/config.json"))).sources[0].source).toBe(
+	expect((await json(join(f.client, ".skillbox/config.json"))).sources[0].source).toBe(
 		"../source",
 	);
 	await mkdir(join(source, "indirect"));

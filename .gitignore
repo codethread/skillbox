@@ -6,6 +6,8 @@ node_modules/
 /dist/
 /.agents/skills/
 /.claude/skills
+/.skillbox/.prepare/
+/.skillbox/.local/
 /skillbox/.prepare/
 /skillbox/.local/
 /.skillbox-sync-*/

@@ -29,7 +29,7 @@ async function setup() {
 	return { ...f, source, url, revision };
 }
 async function note(root: string, bundle: string) {
-	const path = `skillbox/patches/${bundle}/alias/patch.toml`;
+	const path = `.skillbox/patches/${bundle}/alias/patch.toml`;
 	const manifest = parse(await readFile(join(root, path), "utf8")) as {
 		files: Record<string, { intent: string }>;
 	};
@@ -61,26 +61,26 @@ test("sync reconciles source selector metadata and removes deregistered sources,
 	await put(f.source, "skills/beta/SKILL.md", skill("beta"));
 	await commit(f.source);
 	success(await run(f.client, f.cache, "add", "skills", f.url, "team", "--path", "skills"));
-	const lockBefore = await json(join(f.client, "skillbox/lock.json"));
-	const config = await json(join(f.client, "skillbox/config.json"));
+	const lockBefore = await json(join(f.client, ".skillbox/lock.json"));
+	const config = await json(join(f.client, ".skillbox/config.json"));
 	config.sources[0].omit = ["beta"];
-	await put(f.client, "skillbox/config.json", JSON.stringify(config));
+	await put(f.client, ".skillbox/config.json", JSON.stringify(config));
 	success(await run(f.client, f.cache, "sync"));
-	const lock = await json(join(f.client, "skillbox/lock.json"));
+	const lock = await json(join(f.client, ".skillbox/lock.json"));
 	expect(Object.values(lock.sources)[0]).toMatchObject({
 		contribution: { omit: ["beta"] },
 		pin: (Object.values(lockBefore.sources)[0] as { pin: unknown }).pin,
 	});
 	config.sources.push({ type: "skills", id: "unregistered", source: f.url, path: "other" });
-	await put(f.client, "skillbox/config.json", JSON.stringify(config));
+	await put(f.client, ".skillbox/config.json", JSON.stringify(config));
 	const before = await snapshot(f.client);
 	failure(await run(f.client, f.cache, "sync"), "PIN_MISSING");
 	expect(await snapshot(f.client)).toEqual(before);
 	config.sources = [];
 	config.install = [];
-	await put(f.client, "skillbox/config.json", JSON.stringify(config));
+	await put(f.client, ".skillbox/config.json", JSON.stringify(config));
 	success(await run(f.client, f.cache, "sync"));
-	expect((await json(join(f.client, "skillbox/lock.json"))).sources).toEqual({});
+	expect((await json(join(f.client, ".skillbox/lock.json"))).sources).toEqual({});
 }, 60_000);
 
 test("repeated add preserves its ref target, rejects a different explicit ref, and never accepts local refs", async () => {
@@ -132,7 +132,7 @@ test("repeated add preserves its ref target, rejects a different explicit ref, a
 			"alpha",
 		),
 	);
-	expect((await json(join(f.client, "skillbox/config.json"))).sources[0].ref).toBe(f.revision);
+	expect((await json(join(f.client, ".skillbox/config.json"))).sources[0].ref).toBe(f.revision);
 	const local = join(f.root, "local");
 	await put(local, "skills/beta/SKILL.md", skill("beta"));
 	success(await run(f.client, f.cache, "add", "skills", local, "local", "--path", "skills"));
@@ -175,7 +175,7 @@ test("nested authored paths inside a pinned producer retain ancestor repository,
 	);
 	const revision = await commit(producer);
 	success(await run(f.client, f.cache, "add", "skillbox", url, "team", "--bundle", "exported"));
-	expect((await json(join(f.client, "skillbox/lock.json"))).bundles.team.members).toEqual([
+	expect((await json(join(f.client, ".skillbox/lock.json"))).bundles.team.members).toEqual([
 		{ name: "beta", directory: "alias", source: url, path: "vendor/skills/alias", revision },
 	]);
 }, 60_000);
@@ -192,7 +192,7 @@ test("capture accepts whole skill removal and writes patched skill names to acce
 	success(
 		await run(f.client, f.cache, "patch", "capture", "team", "--from", candidate.workspace),
 	);
-	expect((await json(join(f.client, "skillbox/lock.json"))).bundles.team.members[0].name).toBe(
+	expect((await json(join(f.client, ".skillbox/lock.json"))).bundles.team.members[0].name).toBe(
 		"renamed",
 	);
 	const removal = success(
@@ -203,7 +203,7 @@ test("capture accepts whole skill removal and writes patched skill names to acce
 			"prepare",
 			"team",
 			"--output",
-			"skillbox/.prepare/team/removal",
+			".skillbox/.prepare/team/removal",
 		),
 	);
 	await rm(join(removal.editable, "skills/alias"), { recursive: true });
@@ -239,7 +239,7 @@ test("updating a local downstream composition does not refresh upstream bundle G
 	);
 	await put(f.source, "skills/alias/SKILL.md", skill("alpha", "conflicting upstream head"));
 	await commit(f.source);
-	const before = await json(join(f.client, "skillbox/lock.json"));
+	const before = await json(join(f.client, ".skillbox/lock.json"));
 	const downstream = success(await run(f.client, f.cache, "update", "downstream"));
 	success(
 		await run(
@@ -252,7 +252,7 @@ test("updating a local downstream composition does not refresh upstream bundle G
 			downstream.workspace,
 		),
 	);
-	expect((await json(join(f.client, "skillbox/lock.json"))).sources).toEqual(before.sources);
+	expect((await json(join(f.client, ".skillbox/lock.json"))).sources).toEqual(before.sources);
 	success(await run(f.client, f.cache, "sync"));
 	expect(await readFile(join(f.client, ".agents/skills/alpha/SKILL.md"), "utf8")).toContain(
 		"local upstream policy",

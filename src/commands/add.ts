@@ -16,13 +16,13 @@ export async function add(input: {
 	install: boolean;
 }) {
 	const workspace = await realpath(resolve(input.cwd, input.workspace));
+	const context = await selectWorkspace(workspace);
 	const contribution = contributionSchema.parse(input.contribution);
 	if (isLocalSource(contribution.source))
 		contribution.source = localPath(
 			workspace,
 			await realpath(resolve(input.cwd, contribution.source)),
 		);
-	const context = await selectWorkspace(workspace);
 	const { config, lock, paths } = context;
 	const receipt = await installationState(context);
 	if (isLocalSource(contribution.source) && contribution.ref)

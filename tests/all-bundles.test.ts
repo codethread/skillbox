@@ -76,7 +76,7 @@ test("all imports enumerate shared exports and repeated add preserves all with n
 				),
 			);
 			expect(
-				(await json(join(client, "skillbox/config.json"))).sources[0].bundles,
+				(await json(join(client, ".skillbox/config.json"))).sources[0].bundles,
 			).toBeUndefined();
 			expect((await readdir(join(client, ".agents/skills"))).sort()).toEqual([
 				"alpha",

@@ -22,7 +22,7 @@ import { bundleSchema, contributionIdentity, selectMembers } from "./config.ts";
 import { emptyLock, jsonText, pinSchema, type Lock, type Member, type Pin } from "./lock.ts";
 import { hashTree, regularTree, replayPatches, requireIntents } from "./patches.ts";
 import { readOptional, regularPath, statOptional } from "./paths.ts";
-import { readWorkspace, sharedPaths, type WorkspaceSnapshot } from "./context.ts";
+import { selectWorkspace, type WorkspaceSnapshot } from "./context.ts";
 import type { PatchGit } from "./patch-git.ts";
 
 export interface ComposedBundle {
@@ -47,11 +47,14 @@ export interface Bundles {
 	diffFiles: PatchGit["diffFiles"];
 	replay(pack: string, skills: string): Promise<void>;
 }
-interface Context extends WorkspaceSnapshot {
+interface Origin {
+	root: string;
 	source: string;
 	revision?: string;
 	pinnedRoot?: string;
 }
+
+type Context = WorkspaceSnapshot & Origin;
 
 /** Raw immutable Git trees are shared outside the repository. Composition itself is disposable. */
 export function createBundles(git: PatchGit, configuredCache: string | undefined): Bundles {
@@ -206,14 +209,15 @@ export function createBundles(git: PatchGit, configuredCache: string | undefined
 							members.push(member);
 						}
 					}
-					const native = join(ctx.root, "skillbox", id);
+					const nativePath = `${ctx.paths.directory}/${id}`;
+					const native = join(ctx.root, nativePath);
 					if (ctx.paths.kind === "shared") {
-						await regularPath(ctx.root, `skillbox/${id}`);
+						await regularPath(ctx.root, nativePath);
 						await merge(
 							await discover(
 								native,
 								ctx.source,
-								originPath(ctx, `skillbox/${id}`),
+								originPath(ctx, nativePath),
 								ctx.revision,
 							),
 							native,
@@ -233,7 +237,7 @@ export function createBundles(git: PatchGit, configuredCache: string | undefined
 								`Missing locked source for ${contribution.source}. Register it with add.`,
 								{ source: contribution.source },
 							);
-						let upstream: Context;
+						let origin: Origin;
 						if (entry.pin.type === "local") {
 							if (!isLocalSource(contribution.source))
 								throw responseError(
@@ -265,27 +269,17 @@ export function createBundles(git: PatchGit, configuredCache: string | undefined
 									"A pinned producer local source must stay inside its checkout.",
 									{ source: contribution.source },
 								);
-							upstream =
+							origin =
 								sourceRoot === ctx.root && ctx.paths.kind === "shared"
 									? ctx
-									: contribution.type === "skills"
-										? {
-												root: sourceRoot,
-												paths: sharedPaths,
-												source: ctx.pinnedRoot
-													? ctx.source
-													: contribution.source,
-												revision: ctx.pinnedRoot ? ctx.revision : undefined,
-												config: { sources: [], install: [] },
-												lock: emptyLock(),
-												pinnedRoot: ctx.pinnedRoot,
-											}
-										: await producerContext(
-												sourceRoot,
-												ctx.pinnedRoot ? ctx.source : contribution.source,
-												ctx.pinnedRoot ? ctx.revision : undefined,
-												ctx.pinnedRoot,
-											);
+									: {
+											root: sourceRoot,
+											source: ctx.pinnedRoot
+												? ctx.source
+												: contribution.source,
+											revision: ctx.pinnedRoot ? ctx.revision : undefined,
+											pinnedRoot: ctx.pinnedRoot,
+										};
 						} else {
 							const fetched = await checkout(
 								contribution.source,
@@ -293,26 +287,15 @@ export function createBundles(git: PatchGit, configuredCache: string | undefined
 								entry.pin,
 							);
 							const sourceRoot = await realpath(fetched.root);
-							upstream =
-								contribution.type === "skills"
-									? {
-											root: sourceRoot,
-											paths: sharedPaths,
-											source: contribution.source,
-											revision: entry.pin.revision,
-											config: { sources: [], install: [] },
-											lock: emptyLock(),
-											pinnedRoot: sourceRoot,
-										}
-									: await producerContext(
-											sourceRoot,
-											contribution.source,
-											entry.pin.revision,
-											sourceRoot,
-										);
+							origin = {
+								root: sourceRoot,
+								source: contribution.source,
+								revision: entry.pin.revision,
+								pinnedRoot: sourceRoot,
+							};
 						}
 						if (contribution.type === "skills") {
-							const directory = await regularPath(upstream.root, contribution.path);
+							const directory = await regularPath(origin.root, contribution.path);
 							if (!(await statOptional(directory)))
 								throw responseError(
 									"SOURCE_NOT_FOUND",
@@ -321,9 +304,9 @@ export function createBundles(git: PatchGit, configuredCache: string | undefined
 								);
 							const discovered = await discover(
 								directory,
-								upstream.source,
-								originPath(upstream, contribution.path),
-								upstream.revision,
+								origin.source,
+								originPath(origin, contribution.path),
+								origin.revision,
 							);
 							if (!discovered.length)
 								throw responseError(
@@ -336,6 +319,7 @@ export function createBundles(git: PatchGit, configuredCache: string | undefined
 								directory,
 							);
 						} else {
+							const upstream = origin === ctx ? ctx : await producerContext(origin);
 							const requested = contribution.bundles ?? (await exportIds(upstream));
 							for (const selected of new Set([
 								...Object.keys(contribution.pick ?? {}),
@@ -358,7 +342,7 @@ export function createBundles(git: PatchGit, configuredCache: string | undefined
 									const ownNative = await discover(
 										native,
 										ctx.source,
-										originPath(ctx, `skillbox/${id}`),
+										originPath(ctx, nativePath),
 										ctx.revision,
 									);
 									if (!ownNative.length)
@@ -405,7 +389,7 @@ export function createBundles(git: PatchGit, configuredCache: string | undefined
 					const final = await discover(
 						target,
 						ctx.source,
-						originPath(ctx, `skillbox/${id}`),
+						originPath(ctx, nativePath),
 						ctx.revision,
 					);
 					return {
@@ -434,27 +418,22 @@ export function isLocalSource(source: string): boolean {
 	return isAbsolute(source) || source.startsWith(".");
 }
 
-function originPath(ctx: Context, path: string): string {
+function originPath(ctx: Origin, path: string): string {
 	return ctx.pinnedRoot
 		? join(relative(ctx.pinnedRoot, ctx.root), path).split(sep).join("/")
 		: path;
 }
 
-async function producerContext(
-	root: string,
-	source: string,
-	revision?: string,
-	pinnedRoot?: string,
-): Promise<Context> {
-	const context = await readWorkspace(root, "shared");
+async function producerContext(origin: Origin): Promise<Context> {
+	const context = await selectWorkspace(origin.root, "shared");
 	const config = context.config ?? { sources: [], install: [] };
 	if (config.sources.length && !context.lock)
 		throw responseError(
 			"PRODUCER_LOCK_MISSING",
-			`Producer ${source} has no committed source pins.`,
-			{ source },
+			`Producer ${origin.source} has no committed source pins.`,
+			{ source: origin.source },
 		);
-	return { ...context, config, lock: context.lock ?? emptyLock(), source, revision, pinnedRoot };
+	return { ...origin, ...context, config, lock: context.lock ?? emptyLock() };
 }
 
 export async function exportIds({
@@ -463,7 +442,7 @@ export async function exportIds({
 	paths,
 }: Pick<WorkspaceSnapshot, "root" | "config" | "paths">): Promise<string[]> {
 	const ids = new Set(config.sources.map((source) => source.id));
-	const directory = join(root, "skillbox");
+	const directory = join(root, paths.directory);
 	if (paths.kind === "shared" && (await statOptional(directory)))
 		for (const entry of await readdir(directory, { withFileTypes: true })) {
 			if (
@@ -472,7 +451,15 @@ export async function exportIds({
 				entry.name.startsWith(".skillbox-")
 			)
 				continue;
-			if ((await discover(join(directory, entry.name), ".", `skillbox/${entry.name}`)).length)
+			if (
+				(
+					await discover(
+						join(directory, entry.name),
+						".",
+						`${paths.directory}/${entry.name}`,
+					)
+				).length
+			)
 				ids.add(entry.name);
 		}
 	return [...ids].sort();

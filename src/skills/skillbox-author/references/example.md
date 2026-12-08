@@ -4,7 +4,7 @@ This source tree distributes one skill with one supporting reference:
 
 ```text
 team-skills/
-  skillbox/
+  .skillbox/
     development/
       review-changes/
         SKILL.md
@@ -12,7 +12,7 @@ team-skills/
           checklist.md
 ```
 
-## `skillbox/development/review-changes/SKILL.md`
+## `.skillbox/development/review-changes/SKILL.md`
 
 ```markdown
 ---
@@ -28,7 +28,7 @@ description: Review a proposed code change for correctness, unintended effects, 
 4. Report actionable findings with file locations, or state that no findings remain and list verification gaps.
 ```
 
-## `skillbox/development/review-changes/references/checklist.md`
+## `.skillbox/development/review-changes/references/checklist.md`
 
 ```markdown
 # Review checklist

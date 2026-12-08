@@ -54,19 +54,19 @@ test("deleted initialized private lock fails after switching back without advanc
 		success(await run(f.client, f.cache, "add", "skills", url, "team", "--path", "skills"));
 		await put(
 			f.client,
-			"skillbox/.local/config.json",
+			".skillbox/.local/config.json",
 			JSON.stringify({
 				sources: [{ type: "skills", id: "team", source: url, path: "skills" }],
 				install: ["team"],
 			}),
 		);
 		success(await run(f.client, f.cache, "sync"));
-		await rename(join(f.client, "skillbox/.local/config.json"), join(f.root, "local.json"));
+		await rename(join(f.client, ".skillbox/.local/config.json"), join(f.root, "local.json"));
 		success(await run(f.client, f.cache, "sync"));
-		await rm(join(f.client, "skillbox/.local/lock.json"));
+		await rm(join(f.client, ".skillbox/.local/lock.json"));
 		await put(raw, "skills/alpha/SKILL.md", skill("alpha", "new"));
 		await commit(raw);
-		await rename(join(f.root, "local.json"), join(f.client, "skillbox/.local/config.json"));
+		await rename(join(f.root, "local.json"), join(f.client, ".skillbox/.local/config.json"));
 		const before = await snapshot(f.client);
 		const result = await run(f.client, f.cache, "sync");
 		expect(result.exitCode).not.toBe(0);
@@ -87,25 +87,25 @@ for (const first of ["shared", "local"] as const) {
 			const raw = join(f.root, "raw");
 			await put(raw, "skills/alpha/SKILL.md", skill("alpha"));
 			success(await run(f.client, f.cache, "add", "skills", raw, "team", "--path", "skills"));
-			const config = await readFile(join(f.client, "skillbox/config.json"), "utf8");
+			const config = await readFile(join(f.client, ".skillbox/config.json"), "utf8");
 			if (first === "local") {
-				await put(f.client, "skillbox/.local/config.json", config);
+				await put(f.client, ".skillbox/.local/config.json", config);
 				success(await run(f.client, f.cache, "sync"));
 			}
 			const prepared = success(await run(f.client, f.cache, "patch", "prepare", "team"));
-			expect(prepared.workspace).toBe(join(f.client, "skillbox/.prepare/team/edit"));
+			expect(prepared.workspace).toBe(join(f.client, ".skillbox/.prepare/team/edit"));
 			expect(prepared.config).toBe(
-				first === "shared" ? "skillbox/config.json" : "skillbox/.local/config.json",
+				first === "shared" ? ".skillbox/config.json" : ".skillbox/.local/config.json",
 			);
 			await put(prepared.editable, "skills/alpha/SKILL.md", skill("alpha", `${first} edit`));
-			if (first === "shared") await put(f.client, "skillbox/.local/config.json", config);
-			else await rm(join(f.client, "skillbox/.local/config.json"));
+			if (first === "shared") await put(f.client, ".skillbox/.local/config.json", config);
+			else await rm(join(f.client, ".skillbox/.local/config.json"));
 			success(await run(f.client, f.cache, "sync"));
 			const before = await snapshot(f.client);
-			const preparationBefore = await snapshot(join(f.client, "skillbox/.prepare"));
+			const preparationBefore = await snapshot(join(f.client, ".skillbox/.prepare"));
 			failure(await run(f.client, f.cache, "patch", "prepare", "team"), "DESTINATION_EXISTS");
 			expect(await snapshot(f.client)).toEqual(before);
-			expect(await snapshot(join(f.client, "skillbox/.prepare"))).toEqual(preparationBefore);
+			expect(await snapshot(join(f.client, ".skillbox/.prepare"))).toEqual(preparationBefore);
 			failure(
 				await run(
 					f.client,
@@ -119,13 +119,15 @@ for (const first of ["shared", "local"] as const) {
 				"REGEN_WORKSPACE_INVALID",
 			);
 			expect(await snapshot(f.client)).toEqual(before);
-			expect(await snapshot(join(f.client, "skillbox/.prepare"))).toEqual(preparationBefore);
+			expect(await snapshot(join(f.client, ".skillbox/.prepare"))).toEqual(preparationBefore);
 			expect(await readFile(join(prepared.editable, "skills/alpha/SKILL.md"), "utf8")).toBe(
 				skill("alpha", `${first} edit`),
 			);
 			const editBefore = await snapshot(prepared.workspace);
 			const updated = success(await run(f.client, f.cache, "update", "team"));
-			expect(updated.workspace).toStartWith(join(f.client, "skillbox/.prepare/team/update-"));
+			expect(updated.workspace).toStartWith(
+				join(f.client, ".skillbox/.prepare/team/update-"),
+			);
 			expect(await snapshot(prepared.workspace)).toEqual(editBefore);
 		} finally {
 			await rm(f.root, { recursive: true, force: true });
