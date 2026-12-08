@@ -1,5 +1,24 @@
 [
 	{
+		"version": "0.5.1",
+		"changes": [
+			{
+				"commit": "4cc0fcb",
+				"summary": "Use .skillbox/ for new workspaces.",
+				"body": "Existing skillbox/ workspaces and imports still work in this release, but support for the non-dot name will be removed in a future release.",
+				"breaking": [
+					"Workspace commands and Skillbox bundle imports reject repositories that contain both .skillbox/ and skillbox/."
+				],
+				"adoption": [
+					{
+						"requirement": "optional",
+						"text": "Migrate now: upgrade the CLI used by contributors and automation first, then rename the entire skillbox/ directory to .skillbox/. Keep config, locks, authored skills, patches, and any private state together. Update local scripts and ignore rules, then run skillbox sync --frozen to verify the move. Keep raw source paths for pinned Git revisions unchanged; update those paths only when the selected source revision has moved them."
+					}
+				]
+			}
+		]
+	},
+	{
 		"version": "0.5.0",
 		"changes": [
 			{

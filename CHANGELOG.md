@@ -2,6 +2,17 @@
 
 All notable changes to Skillbox since 0.1.0 are documented in this file.
 
+## 0.5.1
+
+### Changes
+
+- Use .skillbox/ for new workspaces. (4cc0fcb)
+
+    Existing skillbox/ workspaces and imports still work in this release, but support for the non-dot name will be removed in a future release.
+
+    - **Breaking:** Workspace commands and Skillbox bundle imports reject repositories that contain both .skillbox/ and skillbox/.
+    - **Adoption (optional):** Migrate now: upgrade the CLI used by contributors and automation first, then rename the entire skillbox/ directory to .skillbox/. Keep config, locks, authored skills, patches, and any private state together. Update local scripts and ignore rules, then run skillbox sync --frozen to verify the move. Keep raw source paths for pinned Git revisions unchanged; update those paths only when the selected source revision has moved them.
+
 ## 0.5.0
 
 ### Changes
