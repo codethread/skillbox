@@ -1,32 +1,6 @@
 {
 	"version": 2,
 	"sources": {
-		"[\"skills\",\"development\",\"https://github.com/codethread/agents\",\"skillbox/coding\"]": {
-			"contribution": {
-				"type": "skills",
-				"id": "development",
-				"source": "https://github.com/codethread/agents",
-				"path": "skillbox/coding"
-			},
-			"pin": {
-				"type": "git",
-				"revision": "d690623302b6dc125a20fc33ea98811612bdf9e5",
-				"tree": "adfcc89fb377463c6615123aced8719611f09749"
-			}
-		},
-		"[\"skills\",\"development\",\"https://github.com/codethread/agents\",\"skillbox/dev\"]": {
-			"contribution": {
-				"type": "skills",
-				"id": "development",
-				"source": "https://github.com/codethread/agents",
-				"path": "skillbox/dev"
-			},
-			"pin": {
-				"type": "git",
-				"revision": "d690623302b6dc125a20fc33ea98811612bdf9e5",
-				"tree": "adfcc89fb377463c6615123aced8719611f09749"
-			}
-		},
 		"[\"skills\",\"deslop\",\"https://github.com/cursor/plugins\",\"cursor-team-kit/skills\"]": {
 			"contribution": {
 				"type": "skills",
@@ -55,6 +29,19 @@
 				"revision": "3dbd22ff12742fb28c9700b9760baa29ed41dc13",
 				"tree": "811070ab62bbbb6af848245cb93e1d7da886cea9"
 			}
+		},
+		"[\"skillbox\",\"development\",\"https://github.com/codethread/agents\",null]": {
+			"contribution": {
+				"type": "skillbox",
+				"id": "development",
+				"source": "https://github.com/codethread/agents",
+				"bundles": ["coding", "dev", "discussion", "ssj"]
+			},
+			"pin": {
+				"type": "git",
+				"revision": "ce19111d9a27ec1e52c4733e07acb6850289a644",
+				"tree": "e0a46e530b2b3421795eaf41d5c17cf1a407987e"
+			}
 		}
 	},
 	"bundles": {
@@ -81,61 +68,110 @@
 				{
 					"name": "codebase-design",
 					"directory": "codebase-design",
-					"source": "https://github.com/codethread/agents",
-					"path": "skillbox/coding/codebase-design",
-					"revision": "d690623302b6dc125a20fc33ea98811612bdf9e5"
+					"source": "mattpocock/skills",
+					"path": "skills/engineering/codebase-design",
+					"revision": "5863806dd4e15c63174bee4e7515a4256792ecfa"
 				},
 				{
 					"name": "declutter",
 					"directory": "declutter",
 					"source": "https://github.com/codethread/agents",
 					"path": "skillbox/coding/declutter",
-					"revision": "d690623302b6dc125a20fc33ea98811612bdf9e5"
+					"revision": "ce19111d9a27ec1e52c4733e07acb6850289a644"
+				},
+				{
+					"name": "domain-modeling",
+					"directory": "domain-modeling",
+					"source": "mattpocock/skills",
+					"path": "skills/engineering/domain-modeling",
+					"revision": "5863806dd4e15c63174bee4e7515a4256792ecfa"
 				},
 				{
 					"name": "git-commit",
 					"directory": "git-commit",
 					"source": "https://github.com/codethread/agents",
 					"path": "skillbox/coding/git-commit",
-					"revision": "d690623302b6dc125a20fc33ea98811612bdf9e5"
+					"revision": "ce19111d9a27ec1e52c4733e07acb6850289a644"
 				},
 				{
 					"name": "git-worktree-cleanup",
 					"directory": "git-worktree-cleanup",
 					"source": "https://github.com/codethread/agents",
 					"path": "skillbox/coding/git-worktree-cleanup",
-					"revision": "d690623302b6dc125a20fc33ea98811612bdf9e5"
+					"revision": "ce19111d9a27ec1e52c4733e07acb6850289a644"
+				},
+				{
+					"name": "grill-me",
+					"directory": "grill-me",
+					"source": "mattpocock/skills",
+					"path": "skills/productivity/grill-me",
+					"revision": "5863806dd4e15c63174bee4e7515a4256792ecfa"
+				},
+				{
+					"name": "grilling",
+					"directory": "grilling",
+					"source": "mattpocock/skills",
+					"path": "skills/productivity/grilling",
+					"revision": "5863806dd4e15c63174bee4e7515a4256792ecfa"
 				},
 				{
 					"name": "io-dependency-seams",
 					"directory": "io-dependency-seams",
 					"source": "https://github.com/codethread/agents",
 					"path": "skillbox/coding/io-dependency-seams",
-					"revision": "d690623302b6dc125a20fc33ea98811612bdf9e5"
+					"revision": "ce19111d9a27ec1e52c4733e07acb6850289a644"
 				},
 				{
 					"name": "purge",
 					"directory": "purge",
 					"source": "https://github.com/codethread/agents",
 					"path": "skillbox/coding/purge",
-					"revision": "d690623302b6dc125a20fc33ea98811612bdf9e5"
+					"revision": "ce19111d9a27ec1e52c4733e07acb6850289a644"
+				},
+				{
+					"name": "rich-response",
+					"directory": "rich-response",
+					"source": "https://github.com/codethread/agents",
+					"path": "skillbox/discussion/rich-response",
+					"revision": "ce19111d9a27ec1e52c4733e07acb6850289a644"
 				},
 				{
 					"name": "robustness",
 					"directory": "robustness",
 					"source": "https://github.com/codethread/agents",
 					"path": "skillbox/coding/robustness",
-					"revision": "d690623302b6dc125a20fc33ea98811612bdf9e5"
+					"revision": "ce19111d9a27ec1e52c4733e07acb6850289a644"
+				},
+				{
+					"name": "ssj",
+					"directory": "ssj",
+					"source": "https://github.com/codethread/agents",
+					"path": "skillbox/ssj/ssj",
+					"revision": "ce19111d9a27ec1e52c4733e07acb6850289a644"
+				},
+				{
+					"name": "ssj-mode",
+					"directory": "ssj-mode",
+					"source": "https://github.com/codethread/agents",
+					"path": "skillbox/ssj/ssj-mode",
+					"revision": "ce19111d9a27ec1e52c4733e07acb6850289a644"
+				},
+				{
+					"name": "sup",
+					"directory": "sup",
+					"source": "https://github.com/codethread/agents",
+					"path": "skillbox/ssj/sup",
+					"revision": "ce19111d9a27ec1e52c4733e07acb6850289a644"
 				},
 				{
 					"name": "typescript",
 					"directory": "typescript",
 					"source": "https://github.com/codethread/agents",
 					"path": "skillbox/dev/typescript",
-					"revision": "d690623302b6dc125a20fc33ea98811612bdf9e5"
+					"revision": "ce19111d9a27ec1e52c4733e07acb6850289a644"
 				}
 			],
-			"sourceHash": "5f80dcbf1d1c2e1eb6b68eaf8f35eec35a25427f5d085cc1db83b27214e7b66c"
+			"sourceHash": "3a85fc647568722891c27f98f38b9a7dc8ea5fba27b848238efc2d652729f9d6"
 		},
 		"local": {
 			"members": [
@@ -567,12 +603,17 @@
 		"codebase-design": {
 			"bundle": "development",
 			"directory": "codebase-design",
-			"hash": "4a68d7615182a47db2d4bfebe0631857f3ccc645115aa75533c3555b9bd6443b"
+			"hash": "af699701cb9d00697cc36d3fe089562f0630c4dc07b2b365dac53465c7c4ba30"
 		},
 		"declutter": {
 			"bundle": "development",
 			"directory": "declutter",
 			"hash": "0cf3e5595ec948e918301112030b8d55d708a60e93701056f6e222063b156307"
+		},
+		"domain-modeling": {
+			"bundle": "development",
+			"directory": "domain-modeling",
+			"hash": "635faa1488ffeb144429c8a1fe3cb367feb2486acbf0a1abf9bb76b3cc2c3d1f"
 		},
 		"git-commit": {
 			"bundle": "development",
@@ -584,6 +625,16 @@
 			"directory": "git-worktree-cleanup",
 			"hash": "14602d18a8d38f40b4476ee9b2f600c2bc5fcb3a2e0e27eeefdf4df98d9e4b01"
 		},
+		"grill-me": {
+			"bundle": "development",
+			"directory": "grill-me",
+			"hash": "01f97938b25fbbdb7ec2ca25e7d07d85da9d3fc847489974213de24f8fc81b10"
+		},
+		"grilling": {
+			"bundle": "development",
+			"directory": "grilling",
+			"hash": "a7df6ee1dd1f3c9b0f8e19064c3ae79581327977c574e68cfcd1053750676b67"
+		},
 		"io-dependency-seams": {
 			"bundle": "development",
 			"directory": "io-dependency-seams",
@@ -594,10 +645,30 @@
 			"directory": "purge",
 			"hash": "e2a572166f7efdff2af0e0f2f0075e6ce8518904e0fe96026dee2b41eb0f263b"
 		},
+		"rich-response": {
+			"bundle": "development",
+			"directory": "rich-response",
+			"hash": "c3bbfeda03d50da7cdb1a7a855ef960d2441a8617fdef5956d3f6012ab617d50"
+		},
 		"robustness": {
 			"bundle": "development",
 			"directory": "robustness",
-			"hash": "59a95f28363a92c82e58ee465926b905f317aa79db22d30e73436ffe0bb556ba"
+			"hash": "bdb7c2bdeceaf569f3c63117af5af4509ab13acf16d5bc1f47dadd4788ff4975"
+		},
+		"ssj": {
+			"bundle": "development",
+			"directory": "ssj",
+			"hash": "4b1f0575537b23fc841be96687e11d44ec290afb221d93e2718035e726693369"
+		},
+		"ssj-mode": {
+			"bundle": "development",
+			"directory": "ssj-mode",
+			"hash": "2f58806de07ff2c837457312f1dea70334dba5fe683eaf287a9dd1315fed6858"
+		},
+		"sup": {
+			"bundle": "development",
+			"directory": "sup",
+			"hash": "0c56c71c529baa587c7d5981c0722eb452e281c7617f119518844f1794c192dd"
 		},
 		"typescript": {
 			"bundle": "development",

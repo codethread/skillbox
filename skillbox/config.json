@@ -2,18 +2,6 @@
 	"sources": [
 		{
 			"type": "skills",
-			"id": "development",
-			"source": "https://github.com/codethread/agents",
-			"path": "skillbox/coding"
-		},
-		{
-			"type": "skills",
-			"id": "development",
-			"source": "https://github.com/codethread/agents",
-			"path": "skillbox/dev"
-		},
-		{
-			"type": "skills",
 			"id": "deslop",
 			"source": "https://github.com/cursor/plugins",
 			"ref": "main",
@@ -26,6 +14,12 @@
 			"source": "https://github.com/cursor/plugins",
 			"ref": "main",
 			"path": "pstack/skills"
+		},
+		{
+			"type": "skillbox",
+			"id": "development",
+			"source": "https://github.com/codethread/agents",
+			"bundles": ["coding", "dev", "discussion", "ssj"]
 		}
 	],
 	"install": ["development", "local", "deslop", "pstack"]
