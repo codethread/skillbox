@@ -14,11 +14,5 @@
 			"skills": ["./node_modules/skills/src/index.ts"]
 		}
 	},
-	"include": [
-		"src/**/*.ts",
-		"tests/**/*.ts",
-		"scripts/**/*.ts",
-		"skillbox/**/*.ts",
-		".botlake/**/*.ts"
-	]
+	"include": ["src/**/*.ts", "tests/**/*.ts", "scripts/**/*.ts", "skillbox/**/*.ts"]
 }

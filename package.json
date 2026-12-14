@@ -14,9 +14,6 @@
 	"bin": {
 		"skillbox": "./bin/skillbox.mjs"
 	},
-	"workspaces": [
-		".botlake"
-	],
 	"files": [
 		"bin/skillbox.mjs",
 		"dist/cli.mjs",
@@ -34,8 +31,8 @@
 		"changelog:generate": "bun run scripts/generate-changelog.ts --write",
 		"changelog:check": "bun run scripts/generate-changelog.ts --check",
 		"test": "bun test",
-		"lint": "oxlint src tests scripts bin skillbox .botlake",
-		"typecheck": "tsc --noEmit -p tsconfig.app.json && bun run --filter skillbox-lake typecheck",
+		"lint": "oxlint src tests scripts bin skillbox",
+		"typecheck": "tsc --noEmit -p tsconfig.app.json",
 		"check": "bun run fmt:check && bun run lint && bun run typecheck && bun run test && bun run changelog:check",
 		"fmt": "oxfmt --disable-nested-config",
 		"fmt:check": "oxfmt --disable-nested-config --check",
@@ -59,9 +56,6 @@
 		"xdg-basedir": "^5.1.0",
 		"yaml": "^2.9.1",
 		"zod": "^4.6.7"
-	},
-	"overrides": {
-		"@botlake/core": "0.11.2"
 	},
 	"lint-staged": {
 		"*": "oxfmt --no-error-on-unmatched-pattern"

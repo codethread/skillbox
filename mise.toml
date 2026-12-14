@@ -7,7 +7,7 @@ node = "24.21.0"
 enable_tools = ["bun", "node"]
 
 [tasks.bootstrap]
-description = "Install repository and Botlake dependencies and activate Git hooks"
+description = "Install repository dependencies and activate Git hooks"
 alias = "default"
 run = ["bun install --frozen-lockfile", "bun run setup:hooks"]
 

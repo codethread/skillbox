@@ -3,7 +3,7 @@
 - Bun typescript project using oxfmt and oxlint.
 - Write unit tests to help shape and validate, delete once finished.
 - Write blackbox tests to verify the system as a user would.
-- Run `mise run` from the repository root to install pinned tools, workspace dependencies, and Git hooks. `mise run check` covers the full workspace; `bun run --filter skillbox-lake check` targets the lake package.
+- Run `mise run` from the repository root to install pinned tools, repository dependencies, and Git hooks. `mise run check` covers the full repository.
 
 ## Features
 
