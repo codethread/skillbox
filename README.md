@@ -46,6 +46,52 @@ Both commands accept `--ref <ref>`. Omit `--bundle` to import every published bu
 
 Author shared project skills at `.skillbox/development/<skill>/SKILL.md`, with supporting files alongside them. In shared config, that native directory contributes to the same `development` bundle automatically; it can coexist with imported contributions.
 
+### Assemble a skill from Markdown
+
+Put an include on its own line. For example, in `.skillbox/development/review/SKILL.md`:
+
+```markdown
+---
+name: review
+description: Review a proposed change.
+---
+
+# Review the change
+
+{{include ./checks.md}}
+
+Use [the reporting guide](reporting.md) for examples.
+```
+
+In the same directory, write `checks.md`. Set `skillbox.omit` to keep this file out of the installed directory while including its instructions:
+
+```markdown
+---
+skillbox:
+    omit: true
+---
+
+Check the changed behavior through its public interface.
+```
+
+Another skill in `development` can use `{{include ../review/checks.md}}`. Includes can nest. Each path resolves from the file containing it and must point to a regular Markdown file in the same producer bundle. Missing files and cycles report the source location. Inline examples and fenced code blocks stay literal.
+
+Skillbox preserves the entry's frontmatter and inserts only the bodies of included files. Supporting files ship unchanged by default, even if you include them. Ordinary links stay as written, so make them relative to the installed `SKILL.md`. Skillbox expands native skills before patches, including when another project imports the bundle. Raw `add skills` sources stay verbatim.
+
+Inspect native sources in the producer workspace before installing anything. These commands work without a config or lockfile:
+
+```sh
+skillbox files development --skill review
+skillbox files development --omitted
+skillbox files development --includes review/SKILL.md
+skillbox files development --used-by review/checks.md
+skillbox render development review | jq -r '.data.content'
+```
+
+`files` lists bundle-relative paths in order. Each row shows the owning skill (`null` outside skill directories), the `omit` setting, direct `includes` and direct users in `includedBy`. The two path filters follow all levels and exclude the starting file. Combine filters to narrow the result. Use `--limit` and `--offset` to page through `data.files` until `data.nextOffset` is null.
+
+`render` returns the assembled `SKILL.md` in `data.content` before patches. Both commands leave the workspace unchanged. Run `skillbox sync` to install.
+
 ## Publish separately from installation
 
 `.skillbox/config.json` defines imported contributions and a separate installation list:

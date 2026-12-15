@@ -137,6 +137,28 @@ Raw CLI selectors repeat (`--pick a --pick b`, or `--omit x`). Skillbox CLI sele
 - **And** local Skillbox sources can reference other native or composed bundles,
 - **And** composition cycles and skill-name collisions fail rather than choosing a winner.
 
+### Assemble a native skill from Markdown
+
+- **Given** one or more native skills include Markdown with standalone `{{include ./checks.md}}` lines,
+- **When** Skillbox composes their producer bundle locally or for a Skillbox import,
+- **Then** it expands the included bodies recursively in place before patches, resolving each path from the including file within the same producer bundle,
+- **And** it preserves the entry's frontmatter, ordinary links, authored sources and skills without directives,
+- **And** supporting files are distributed by default, while `skillbox.omit: true` in supporting Markdown frontmatter excludes the standalone file without preventing inclusion,
+- **And** frozen sync reproduces the rendered output, and a shared edit reaches all including skills on local sync or after accepting a pinned update.
+
+- **When** an include is missing, unsafe or cyclic,
+- **Then** Skillbox reports a structured error with the source location and identifies the chain for a cycle.
+
+### Inspect and preview authored skills
+
+- **When** I run `skillbox files <bundle>` in a producer workspace,
+- **Then** I can inspect the native files in deterministic order, their omission settings and their direct include relationships in both directions,
+- **And** I can select a skill and its dependencies, filter to omitted files, or follow all dependencies or users of a file across multiple levels.
+
+- **When** I run `skillbox render <bundle> <skill>`,
+- **Then** I receive the complete assembled native `SKILL.md` before patches,
+- **And** both authoring commands work without an installation and leave sources, installation and lockfiles untouched.
+
 ### Publish independently of installation
 
 - **Given** a repository defines native or composed bundles,
