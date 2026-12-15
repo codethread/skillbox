@@ -25,6 +25,12 @@ A native directory implicitly contributes to its shared bundle id. It can coexis
 
 Use `local` for repository-specific maintainer skills, such as `.skillbox/local/release/SKILL.md`, and include `local` in `install` if this repository uses them. The name is a convention, not access control. Native bundles remain publishable regardless of installation selection.
 
+## Assemble and preview instructions
+
+For instructions every invocation needs, put `{{include ./checks.md}}` on its own line in a native `SKILL.md`. Includes can nest. Each path resolves from its containing file inside the same producer bundle. Only the included body is inserted. To keep a supporting file out of the distribution, add `skillbox: { omit: true }` to its YAML frontmatter. Leave optional references as ordinary links relative to the final skill.
+
+Use `skillbox files <bundle> --includes <skill-dir>/SKILL.md` to follow dependencies and `skillbox files <bundle> --used-by <skill-dir>/checks.md` before changing a shared fragment. Paths are bundle-relative. Check `--omitted` and follow `data.nextOffset` with `--offset` until null. Preview `data.content` with `skillbox render <bundle> <skill-name>` before syncing. Both commands read native producer sources before patches.
+
 ## Compose without copying
 
 For publication, ensure shared config is active before running `add`; the result reports the selected path. Record unchanged external skills as contributions rather than copying upstream files:

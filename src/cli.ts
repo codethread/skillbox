@@ -12,6 +12,7 @@ import {
 import recordedHistory from "./changelog.json";
 import { version } from "../package.json";
 import { add } from "./commands/add.ts";
+import { files, render } from "./commands/author.ts";
 import {
 	bundledSkillSchema,
 	getBundledSkill,
@@ -204,6 +205,47 @@ program
 			frozen: options.frozen,
 		});
 		writeJson(successResponse(result));
+	});
+
+program
+	.command("files")
+	.description("List authored files and their Markdown include graph in a native bundle.")
+	.argument("<bundle>", "producer bundle under the tracking directory")
+	.option("--omitted", "only files omitted from distribution (skillbox.omit: true)")
+	.option("--skill <name>", "one skill's own files plus everything they include")
+	.option("--includes <path>", "all files this path includes, directly or indirectly")
+	.option("--used-by <path>", "all files that include this path, directly or indirectly")
+	.option("--limit <count>", "page size (1–100; default: 20)")
+	.option("--offset <count>", "zero-based offset (default: 0)")
+	.addHelpText(
+		"after",
+		"\nPaths are exact and relative to the bundle. Filters combine by intersection. The two path filters exclude the queried file.\nincludes lists direct dependencies. includedBy lists direct users. Continue at data.nextOffset until null.\nReads native sources before patches, with or without config or lock.",
+	)
+	.action(async (bundle: string, options) => {
+		writeJson(
+			successResponse(
+				await files({
+					...options,
+					workspace: await selectedWorkspace(process.cwd()),
+					bundle,
+				}),
+			),
+		);
+	});
+
+program
+	.command("render")
+	.description(
+		"Preview a native SKILL.md before patches in JSON data.content without writing files.",
+	)
+	.argument("<bundle>", "producer bundle under the tracking directory")
+	.argument("<skill>", "skill name")
+	.action(async (bundle: string, skill: string) => {
+		writeJson(
+			successResponse(
+				await render({ workspace: await selectedWorkspace(process.cwd()), bundle, skill }),
+			),
+		);
 	});
 
 program
