@@ -18,6 +18,7 @@ import { z } from "zod";
 import { xdgCache } from "xdg-basedir";
 import { ResponseError, responseError } from "../response.ts";
 import { parseFrontmatter } from "../skills/frontmatter.ts";
+import { readAuthoredBundle, renderNativeSkills } from "./authoring.ts";
 import { bundleSchema, contributionIdentity, selectMembers } from "./config.ts";
 import { emptyLock, jsonText, pinSchema, type Lock, type Member, type Pin } from "./lock.ts";
 import { hashTree, regularTree, replayPatches, requireIntents } from "./patches.ts";
@@ -213,15 +214,14 @@ export function createBundles(git: PatchGit, configuredCache: string | undefined
 					const native = join(ctx.root, nativePath);
 					if (ctx.paths.kind === "shared") {
 						await regularPath(ctx.root, nativePath);
-						await merge(
-							await discover(
-								native,
-								ctx.source,
-								originPath(ctx, nativePath),
-								ctx.revision,
-							),
+						const authored = await discover(
 							native,
+							ctx.source,
+							originPath(ctx, nativePath),
+							ctx.revision,
 						);
+						await merge(authored, native);
+						if (authored.length) await renderNativeSkills(native, authored, target);
 					}
 					const contributions = ctx.config.sources.filter((value) => value.id === id);
 					if (!members.length && !contributions.length)
@@ -414,6 +414,17 @@ export function createBundles(git: PatchGit, configuredCache: string | undefined
 	};
 }
 
+/** Inspect the producer's native sources, independent of install selection and personal config. */
+export async function nativeBundle(root: string, bundle: string) {
+	const { paths } = await selectWorkspace(root, "shared");
+	const path = `${paths.directory}/${bundleSchema.parse(bundle)}`;
+	const directory = await regularPath(root, path);
+	const members = await discover(directory, ".", path);
+	if (!members.length)
+		throw responseError("BUNDLE_NOT_FOUND", `No native skills in ${path}.`, { input: bundle });
+	return readAuthoredBundle(directory, members);
+}
+
 export function isLocalSource(source: string): boolean {
 	return isAbsolute(source) || source.startsWith(".");
 }
@@ -489,7 +500,7 @@ export async function discover(
 				);
 			continue;
 		}
-		const text = await readOptional(join(directory, child, "SKILL.md"));
+		const text = await readOptional(await regularPath(join(directory, child), "SKILL.md"));
 		if (text === undefined) continue;
 		bundleSchema.parse(child);
 		await regularTree(join(directory, child));
