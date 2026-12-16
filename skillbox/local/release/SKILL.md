@@ -11,7 +11,7 @@ Run commands from the repository root with Bun, Node.js, npm, Git, and (for GitH
 
 ## Prepare
 
-1. Inspect the worktree, recent commits, previous release tag, and release task notes. Agree on the next version and release notes. Do not include unrelated edits. Confirm GitHub authentication with `gh auth status`.
+1. Inspect the worktree, recent commits and previous release tag. Agree on the next version and release notes. Do not include unrelated edits. Confirm GitHub authentication with `gh auth status`.
 2. Add the release's user-facing changes, commit references, breaking notes and adoption steps to `src/changelog.json`, then run `bun run changelog:generate`. Commit the generated `CHANGELOG.md`; it ships in the npm archive alongside the offline `changelog` command. Edit the root `package.json` version directly, then run `bun install` to refresh `bun.lock`. Do not use a version command that creates a commit or tag before verification. The CLI imports the package version; do not maintain a second version string. Validate the frozen lock and run checks/build:
 
     ```sh
@@ -30,7 +30,7 @@ Run commands from the repository root with Bun, Node.js, npm, Git, and (for GitH
 
     `--ignore-scripts` is intentional: the build already ran. The verifier checks the exact archive file list, package metadata, MIT license and third-party notices; installs offline with a fresh npm cache and no install hooks; checks version flags, help, and bundled guidance; and runs add, restore, and repeated sync in disposable directories without a `package.json`. It verifies supporting resources, the Claude link, both tracking files, and preservation of an unrelated root lock. It cleans up on success or failure. This project has no application database to seed.
 
-4. Commit the candidate and record the commit and version in the release task notes. The published archive is the one the workflow builds from that commit, not the local one.
+4. Commit the candidate and record its SHA as the release task's delivery. The workflow builds the published archive from that commit.
 
 ## Publish and wait
 
@@ -50,7 +50,7 @@ npm trust github @codethread/skillbox --file publish.yml --repo codethread/skill
     git push origin npm-vVERSION
     ```
 
-2. Watch the run with `gh run watch RUN_ID --exit-status`. Then fetch the archive it published into an empty `dist/release`, and record its integrity and the run URL:
+2. Watch the run with `gh run watch RUN_ID --exit-status`. Then fetch the archive it published into an empty `dist/release`, and keep the run URL for the GitHub release.
 
     ```sh
     rm -rf dist/release
@@ -72,5 +72,5 @@ If the run fails, nothing is published unless the `npm publish` step was accepte
 ## Finish
 
 1. Once published verification passes, create an annotated `vVERSION` tag at the recorded candidate commit (or verify an existing tag points there). Push that exact tag without force.
-2. Create or verify a GitHub release for that tag with the agreed user-facing changes, migration notes where needed, and verification results. Do not claim unimplemented PRD behavior. Use `gh release create vVERSION --verify-tag --title vVERSION --notes-file <notes-file>` after the tag is pushed.
-3. Recheck `npm view @codethread/skillbox@VERSION version dist.integrity --registry https://registry.npmjs.org` and `npm view @codethread/skillbox dist-tags.latest --registry https://registry.npmjs.org`. Close the release task only after the archive matches npm, the installed CLI smoke passes, and the commit/tag/release are visible remotely. Record the links and verification output. Remove disposable files.
+2. Create or verify a GitHub release for that tag with the agreed user-facing changes, migration notes where needed, verification results, the publish run URL and the verified archive integrity. Do not claim unimplemented PRD behavior. Use `gh release create vVERSION --verify-tag --title vVERSION --notes-file <notes-file>` after the tag is pushed.
+3. Recheck `npm view @codethread/skillbox@VERSION version dist.integrity --registry https://registry.npmjs.org` and `npm view @codethread/skillbox dist-tags.latest --registry https://registry.npmjs.org`. Close the release task only after the archive matches npm, the installed CLI smoke passes, and the commit/tag/release are visible remotely. Remove disposable files.
