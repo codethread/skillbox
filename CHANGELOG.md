@@ -2,6 +2,28 @@
 
 All notable changes to Skillbox since 0.1.0 are documented in this file.
 
+## 0.7.0
+
+### Changes
+
+- Expand includes in every installed Markdown file of a native skill. (e9a6b2a)
+
+    Supporting Markdown such as references/*.md now expands standalone {{include ...}} lines the same way SKILL.md does, so a reference can be a one-line stub of shared text.
+
+    - **Breaking:** Native supporting Markdown files with a standalone {{include ...}} line outside fenced code now install expanded instead of verbatim.
+    - **Adoption (optional):** To keep a directive literal in a supporting file, put it in a fenced code block.
+
+- Included Markdown no longer starts with blank lines. (e9a6b2a)
+
+    Skillbox drops the leading blank lines of each included body, such as the one after its frontmatter, so inlined sections and include stubs start at their first line of content.
+
+- Render native skills to a folder you can browse. (e9a6b2a)
+
+    skillbox render <bundle> [skill...] writes the tree sync would install for those native skills, before patches, to .skillbox/.render/<bundle>/ or an empty --output directory, so you can check a skill's links and references as a unit.
+
+    - **Breaking:** render no longer returns data.content; read the files under data.directory instead.
+    - **Adoption (optional):** Add /.skillbox/.render/ (or /skillbox/.render/) to .gitignore.
+
 ## 0.6.0
 
 ### Changes

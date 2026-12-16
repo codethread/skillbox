@@ -1,5 +1,45 @@
 [
 	{
+		"version": "0.7.0",
+		"changes": [
+			{
+				"commit": "e9a6b2a",
+				"summary": "Expand includes in every installed Markdown file of a native skill.",
+				"body": "Supporting Markdown such as references/*.md now expands standalone {{include ...}} lines the same way SKILL.md does, so a reference can be a one-line stub of shared text.",
+				"breaking": [
+					"Native supporting Markdown files with a standalone {{include ...}} line outside fenced code now install expanded instead of verbatim."
+				],
+				"adoption": [
+					{
+						"requirement": "optional",
+						"text": "To keep a directive literal in a supporting file, put it in a fenced code block."
+					}
+				]
+			},
+			{
+				"commit": "e9a6b2a",
+				"summary": "Included Markdown no longer starts with blank lines.",
+				"body": "Skillbox drops the leading blank lines of each included body, such as the one after its frontmatter, so inlined sections and include stubs start at their first line of content.",
+				"breaking": [],
+				"adoption": []
+			},
+			{
+				"commit": "e9a6b2a",
+				"summary": "Render native skills to a folder you can browse.",
+				"body": "skillbox render <bundle> [skill...] writes the tree sync would install for those native skills, before patches, to .skillbox/.render/<bundle>/ or an empty --output directory, so you can check a skill's links and references as a unit.",
+				"breaking": [
+					"render no longer returns data.content; read the files under data.directory instead."
+				],
+				"adoption": [
+					{
+						"requirement": "optional",
+						"text": "Add /.skillbox/.render/ (or /skillbox/.render/) to .gitignore."
+					}
+				]
+			}
+		]
+	},
+	{
 		"version": "0.6.0",
 		"changes": [
 			{
