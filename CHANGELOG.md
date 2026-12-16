@@ -2,6 +2,17 @@
 
 All notable changes to Skillbox since 0.1.0 are documented in this file.
 
+## 0.6.0
+
+### Changes
+
+- Assemble native skills from shared Markdown, and inspect the result before installing. (d3a1707)
+
+    Put {{include ./file.md}} on its own line to insert another Markdown file from the same bundle. Set skillbox.omit in a supporting file's frontmatter to keep it out of the installed skill. The new files and render commands show include relationships and preview the assembled SKILL.md without changing the workspace.
+
+    - **Breaking:** Native skills now treat a standalone {{include ...}} line outside fenced code as a directive, and validate the frontmatter of their Markdown files. Invalid frontmatter, unknown skillbox keys and missing include targets fail instead of being copied verbatim.
+    - **Adoption (optional):** Upgrade the CLI used by contributors and automation before authoring includes or skillbox.omit; earlier versions install those files verbatim. To show a directive literally, put it in a fenced code block.
+
 ## 0.5.1
 
 ### Changes
