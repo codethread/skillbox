@@ -68,24 +68,24 @@ export async function readAuthoredBundle(directory: string, members: Member[]) {
 			.parts.map((part) =>
 				typeof part === "string"
 					? part
-					: body(part.target).replace(/\r?\n$/, "") + part.ending,
+					: body(part.target).replace(/^(?:[ \t]*\r?\n)+|\r?\n$/g, "") + part.ending,
 			)
 			.join("");
 		bodies.set(path, content);
 		return content;
 	}
-	return { members, files, render: (path: string) => documents.get(path)!.header + body(path) };
+	return { files, render: (path: string) => documents.get(path)!.header + body(path) };
 }
 
 /** Transform only the staged native copies, before any imported skills or patches arrive. */
 export async function renderNativeSkills(directory: string, members: Member[], staged: string) {
 	const { files, render } = await readAuthoredBundle(directory, members);
-	for (const member of members) {
-		const path = `${member.directory}/SKILL.md`;
-		if (files.get(path)!.includes.length) await writeFile(join(staged, path), render(path));
+	for (const file of files.values()) {
+		if (!file.skill) continue;
+		const path = join(staged, file.path);
+		if (file.omit) await rm(path);
+		else if (file.includes.length) await writeFile(path, render(file.path));
 	}
-	for (const file of files.values())
-		if (file.skill && file.omit) await rm(join(staged, file.path));
 }
 
 // -----------------------------------------------------------------------------

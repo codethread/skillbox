@@ -55,6 +55,7 @@ export function workspacePaths(directory: TrackingDirectory, kind: "shared" | "l
 		lock: `${owner}/lock.json`,
 		patches: `${owner}/patches`,
 		prepare: `${directory}/.prepare`,
+		render: `${directory}/.render`,
 		receipt: `${directory}/.local/install-state.json`,
 	};
 }

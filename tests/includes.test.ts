@@ -173,3 +173,41 @@ test("missing, unsafe and cyclic includes report source locations and leave the 
 		await rm(root, { recursive: true, force: true });
 	}
 }, 30_000);
+
+test("supporting Markdown expands its includes for local and Git-pinned installs", async () => {
+	const { root, client, cache } = await fixture();
+	try {
+		const fence = "```md\n{{include literal.md}}\n```\n";
+		const reference = "---\ntitle: Stub\n---\n\n{{include ../../shared/rule.md}}\n" + fence;
+		const expanded = "---\ntitle: Stub\n---\n\nShared rule.\nFragment.\n" + fence;
+		async function author(team: string) {
+			await put(team, "lead/SKILL.md", skill("lead", "Check:\n{{include fragment.md}}"));
+			await put(team, "lead/references/rule.md", reference);
+			await put(team, "lead/fragment.md", hidden + "\r\n \t\r\nFragment.\n");
+			await put(team, "shared/rule.md", "\nShared rule.\n{{include ../lead/fragment.md}}\n");
+		}
+		await put(client, ".skillbox/config.json", config);
+		await author(join(client, ".skillbox/team"));
+		const installed = join(client, ".agents/skills/lead");
+		success(await run(client, cache, "sync"));
+		expect(await readFile(join(installed, "SKILL.md"), "utf8")).toBe(
+			skill("lead", "Check:\nFragment."),
+		);
+		expect(await readFile(join(installed, "references/rule.md"), "utf8")).toBe(expanded);
+		expect((await readdir(installed)).sort()).toEqual(["SKILL.md", "references"]);
+		expect(success(await run(client, cache, "sync", "--frozen")).status).toBe("unchanged");
+
+		const producer = join(root, "producer");
+		const url = await repository(producer);
+		await author(join(producer, "skillbox/team"));
+		await commit(producer);
+		const consumer = join(root, "consumer");
+		await put(consumer, ".skillbox/config.json", JSON.stringify({ sources: [], install: [] }));
+		success(await run(consumer, cache, "add", "skillbox", url, "work", "--bundle", "team"));
+		const imported = join(consumer, ".agents/skills/lead");
+		expect(await readFile(join(imported, "references/rule.md"), "utf8")).toBe(expanded);
+		expect((await readdir(imported)).sort()).toEqual(["SKILL.md", "references"]);
+	} finally {
+		await rm(root, { recursive: true, force: true });
+	}
+}, 60_000);

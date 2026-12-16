@@ -27,9 +27,11 @@ Use `local` for repository-specific maintainer skills, such as `.skillbox/local/
 
 ## Assemble and preview instructions
 
-For instructions every invocation needs, put `{{include ./checks.md}}` on its own line in a native `SKILL.md`. Includes can nest. Each path resolves from its containing file inside the same producer bundle. Only the included body is inserted. To keep a supporting file out of the distribution, add `skillbox: { omit: true }` to its YAML frontmatter. Leave optional references as ordinary links relative to the final skill.
+For instructions every invocation needs, put `{{include ./checks.md}}` on its own line in a native `SKILL.md`. Includes work in any installed Markdown file of a native skill, so a `references/` file can be a one-line include stub of shared text. Includes can nest. Each path resolves from its containing file inside the same producer bundle. Only the included body is inserted, without its leading blank lines. To keep a supporting file out of the distribution, add `skillbox: { omit: true }` to its YAML frontmatter. Leave optional references as ordinary links relative to the installed file that contains them.
 
-Use `skillbox files <bundle> --includes <skill-dir>/SKILL.md` to follow dependencies and `skillbox files <bundle> --used-by <skill-dir>/checks.md` before changing a shared fragment. Paths are bundle-relative. Check `--omitted` and follow `data.nextOffset` with `--offset` until null. Preview `data.content` with `skillbox render <bundle> <skill-name>` before syncing. Both commands read native producer sources before patches.
+Use `skillbox files <bundle> --includes <skill-dir>/SKILL.md` to follow dependencies and `skillbox files <bundle> --used-by <skill-dir>/checks.md` before changing a shared fragment. Paths are bundle-relative. Check `--omitted` and follow `data.nextOffset` with `--offset` until null.
+
+Run `skillbox render <bundle> [skill...]` and inspect the links and supporting files in `data.directory`. It writes the tree sync would install for those native skills before patches. Omit skill names to preview the whole native bundle. Each run replaces the default output at `.skillbox/.render/<bundle>/`. Ignore `/.skillbox/.render/` in Git, or pass `--output <dir>` for a missing or empty preview directory. Render does not change authored sources, installed skills or locks.
 
 ## Compose without copying
 

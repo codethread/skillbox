@@ -76,7 +76,13 @@ Check the changed behavior through its public interface.
 
 Another skill in `development` can use `{{include ../review/checks.md}}`. Includes can nest. Each path resolves from the file containing it and must point to a regular Markdown file in the same producer bundle. Missing files and cycles report the source location. Inline examples and fenced code blocks stay literal.
 
-Skillbox preserves the entry's frontmatter and inserts only the bodies of included files. Supporting files ship unchanged by default, even if you include them. Ordinary links stay as written, so make them relative to the installed `SKILL.md`. Skillbox expands native skills before patches, including when another project imports the bundle. Raw `add skills` sources stay verbatim.
+Includes work in every installed Markdown file of a native skill, not only `SKILL.md`. A supporting file can be a one-line stub that installs as a self-contained copy of shared text. For example, `.skillbox/development/review/references/style.md` could contain only:
+
+```markdown
+{{include ../../shared/style.md}}
+```
+
+Skillbox preserves the including file's frontmatter and inserts only the bodies of included files, without their leading blank lines. Include expansion leaves supporting files without directives unchanged; omitted files are not installed. Ordinary links stay as written, so make them relative to the installed file that contains them. Skillbox expands native skills before patches, including when another project imports the bundle. Raw `add skills` sources stay verbatim.
 
 Inspect native sources in the producer workspace before installing anything. These commands work without a config or lockfile:
 
@@ -85,12 +91,15 @@ skillbox files development --skill review
 skillbox files development --omitted
 skillbox files development --includes review/SKILL.md
 skillbox files development --used-by review/checks.md
-skillbox render development review | jq -r '.data.content'
+skillbox render development
+skillbox render development review --output /tmp/review-preview
 ```
 
 `files` lists bundle-relative paths in order. Each row shows the owning skill (`null` outside skill directories), the `omit` setting, direct `includes` and direct users in `includedBy`. The two path filters follow all levels and exclude the starting file. Combine filters to narrow the result. Use `--limit` and `--offset` to page through `data.files` until `data.nextOffset` is null.
 
-`render` returns the assembled `SKILL.md` in `data.content` before patches. Both commands leave the workspace unchanged. Run `skillbox sync` to install.
+`render` writes the tree `sync` would install for the bundle's native skills, before patches. By default it renders every native skill and replaces `.skillbox/.render/<bundle>/` on each run. Pass skill names to narrow the preview. Use `--output <dir>` for a missing or empty directory; relative paths resolve from the workspace. Keep custom output outside the tracking and installed skill directories, or under the tracking directory's `.render/`.
+
+The JSON result gives the absolute `data.directory`, plus each skill's name, absolute directory and sorted relative file paths in `data.skills`. Open the files there to check links and references. [Ignore `.render/` in Git](#what-to-commit). Sources, installed skills and lockfiles are unchanged. Run `skillbox sync` to install.
 
 ## Publish separately from installation
 
@@ -202,8 +211,11 @@ Edit owned sources or prepared skills, not generated installations. Capture want
 /.agents/skills/
 /.claude/skills
 /.skillbox/.prepare/
+/.skillbox/.render/
 /.skillbox/.local/
 ```
+
+If the project uses `skillbox/` instead of `.skillbox/`, use `/skillbox/` in those tracking-directory rules.
 
 `.skillbox/.local/install-state.json` tracks the physical installation across shared and personal syncs. Keep it when switching configs.
 

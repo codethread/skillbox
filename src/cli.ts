@@ -235,15 +235,26 @@ program
 
 program
 	.command("render")
-	.description(
-		"Preview a native SKILL.md before patches in JSON data.content without writing files.",
-	)
+	.description("Write native skills in installed layout before patches.")
 	.argument("<bundle>", "producer bundle under the tracking directory")
-	.argument("<skill>", "skill name")
-	.action(async (bundle: string, skill: string) => {
+	.argument("[skill...]", "skill names (default: all native skills)")
+	.option(
+		"--output <dir>",
+		"missing or empty output directory (default: <tracking-dir>/.render/<bundle>)",
+	)
+	.addHelpText(
+		"after",
+		"\nEach run replaces the default output. Sources, installation and lockfiles are unchanged.",
+	)
+	.action(async (bundle: string, skills: string[], options) => {
 		writeJson(
 			successResponse(
-				await render({ workspace: await selectedWorkspace(process.cwd()), bundle, skill }),
+				await render({
+					workspace: await selectedWorkspace(process.cwd()),
+					bundle,
+					skills,
+					output: options.output,
+				}),
 			),
 		);
 	});

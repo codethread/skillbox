@@ -139,10 +139,10 @@ Raw CLI selectors repeat (`--pick a --pick b`, or `--omit x`). Skillbox CLI sele
 
 ### Assemble a native skill from Markdown
 
-- **Given** one or more native skills include Markdown with standalone `{{include ./checks.md}}` lines,
+- **Given** any installed Markdown file of a native skill, its `SKILL.md` or a supporting file, includes Markdown with standalone `{{include ./checks.md}}` lines,
 - **When** Skillbox composes their producer bundle locally or for a Skillbox import,
 - **Then** it expands the included bodies recursively in place before patches, resolving each path from the including file within the same producer bundle,
-- **And** it preserves the entry's frontmatter, ordinary links, authored sources and skills without directives,
+- **And** it preserves the including file's frontmatter, ordinary links, authored sources and files without directives,
 - **And** supporting files are distributed by default, while `skillbox.omit: true` in supporting Markdown frontmatter excludes the standalone file without preventing inclusion,
 - **And** frozen sync reproduces the rendered output, and a shared edit reaches all including skills on local sync or after accepting a pinned update.
 
@@ -155,8 +155,10 @@ Raw CLI selectors repeat (`--pick a --pick b`, or `--omit x`). Skillbox CLI sele
 - **Then** I can inspect the native files in deterministic order, their omission settings and their direct include relationships in both directions,
 - **And** I can select a skill and its dependencies, filter to omitted files, or follow all dependencies or users of a file across multiple levels.
 
-- **When** I run `skillbox render <bundle> <skill>`,
-- **Then** I receive the complete assembled native `SKILL.md` before patches,
+- **When** I run `skillbox render <bundle> [skill...]`,
+- **Then** I get the tree sync would install for the native skills before patches, for all native skills or just those I name, and the result lists the output directory and files per skill,
+- **And** each run replaces `<tracking-directory>/.render/<bundle>/` by default; `.render/` is scratch output to ignore in Git,
+- **And** `--output <dir>` accepts a missing or empty directory outside the tracking and installed skill directories or under the tracking directory's `.render/`, and rejects other destinations without clearing them,
 - **And** both authoring commands work without an installation and leave sources, installation and lockfiles untouched.
 
 ### Publish independently of installation

@@ -18,7 +18,7 @@ import { z } from "zod";
 import { xdgCache } from "xdg-basedir";
 import { ResponseError, responseError } from "../response.ts";
 import { parseFrontmatter } from "../skills/frontmatter.ts";
-import { readAuthoredBundle, renderNativeSkills } from "./authoring.ts";
+import { renderNativeSkills } from "./authoring.ts";
 import { bundleSchema, contributionIdentity, selectMembers } from "./config.ts";
 import { emptyLock, jsonText, pinSchema, type Lock, type Member, type Pin } from "./lock.ts";
 import { hashTree, regularTree, replayPatches, requireIntents } from "./patches.ts";
@@ -415,14 +415,14 @@ export function createBundles(git: PatchGit, configuredCache: string | undefined
 }
 
 /** Inspect the producer's native sources, independent of install selection and personal config. */
-export async function nativeBundle(root: string, bundle: string) {
-	const { paths } = await selectWorkspace(root, "shared");
+export async function nativeBundle(workspace: string, bundle: string) {
+	const { root, paths } = await selectWorkspace(workspace, "shared");
 	const path = `${paths.directory}/${bundleSchema.parse(bundle)}`;
 	const directory = await regularPath(root, path);
 	const members = await discover(directory, ".", path);
 	if (!members.length)
 		throw responseError("BUNDLE_NOT_FOUND", `No native skills in ${path}.`, { input: bundle });
-	return readAuthoredBundle(directory, members);
+	return { root, paths, directory, members };
 }
 
 export function isLocalSource(source: string): boolean {
@@ -458,7 +458,7 @@ export async function exportIds({
 		for (const entry of await readdir(directory, { withFileTypes: true })) {
 			if (
 				!entry.isDirectory() ||
-				["patches", ".prepare", ".local"].includes(entry.name) ||
+				["patches", ".prepare", ".render", ".local"].includes(entry.name) ||
 				entry.name.startsWith(".skillbox-")
 			)
 				continue;

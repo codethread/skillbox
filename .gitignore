@@ -7,8 +7,10 @@ node_modules/
 /.agents/skills/
 /.claude/skills
 /.skillbox/.prepare/
+/.skillbox/.render/
 /.skillbox/.local/
 /skillbox/.prepare/
+/skillbox/.render/
 /skillbox/.local/
 /.skillbox-sync-*/
 /.skillbox-capture-*/
