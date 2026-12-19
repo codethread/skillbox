@@ -8,6 +8,7 @@ import { readAuthoredBundle, renderNativeSkills } from "../workspace/authoring.t
 import { nativeBundle } from "../workspace/bundles.ts";
 import { trackingDirectories, type WorkspaceContext } from "../workspace/context.ts";
 import { applyInvocationPolicy } from "../workspace/invocation.ts";
+import { expandLinks } from "../workspace/links.ts";
 import type { Member } from "../workspace/lock.ts";
 import { regularTree } from "../workspace/patches.ts";
 import { regularPath, statOptional } from "../workspace/paths.ts";
@@ -113,6 +114,12 @@ export async function render(input: {
 			const installed = join(preview, name);
 			await rename(join(authored, sourceDirectory), installed);
 			await applyInvocationPolicy(installed);
+			await expandLinks({
+				skill: name,
+				staged: installed,
+				final: join(directory, name),
+				mode: native.config?.linkMode ?? "relative",
+			});
 			skills.push({
 				name,
 				directory: join(directory, name),

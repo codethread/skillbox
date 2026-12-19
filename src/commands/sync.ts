@@ -12,6 +12,7 @@ import {
 import { dirname, join, resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { responseError } from "../response.ts";
+import { expandLinks } from "../workspace/links.ts";
 import { hashTree } from "../workspace/patches.ts";
 import { exportIds, isLocalSource, type Bundles } from "../workspace/bundles.ts";
 import { contributionIdentity, type Config } from "../workspace/config.ts";
@@ -29,6 +30,8 @@ const receiptSchema = z.strictObject({
 	installed: lockSchema.shape.installed,
 });
 export type InstallationReceipt = z.infer<typeof receiptSchema>;
+/** `fromLock` marks a receipt rebuilt from the shared lock, whose hashes are portable rather than installed bytes. */
+export type InstallationState = InstallationReceipt & { fromLock: boolean };
 
 export interface SyncResult {
 	status: "synced" | "unchanged";
@@ -77,7 +80,7 @@ export async function reconcile(
 		context: WorkspaceContext;
 		config: Config;
 		candidate: Lock;
-		receipt: InstallationReceipt;
+		receipt: InstallationState;
 		writeConfig?: boolean;
 		frozen?: boolean;
 	},
@@ -127,12 +130,13 @@ export async function reconcile(
 		if (!isDeepStrictEqual(selected, installed)) throw outOfDate();
 	}
 	candidate = { ...candidate, sources };
-	await preflight(root, receipt);
+	const unverified = await preflight(root, receipt);
 	const staging = await mkdtemp(join(root, ".skillbox-sync-"));
 	let retain = false;
 	try {
 		const ids = new Set([...(await exportIds({ ...context, config })), ...config.install]);
 		const next: Lock = { ...candidate, bundles: {}, installed: {} };
+		const receiptInstalled: Lock["installed"] = {};
 		await mkdir(join(staging, ".agents/skills"), { recursive: true });
 		for (const id of [...ids].sort()) {
 			const directory = join(staging, "exports", id);
@@ -142,7 +146,8 @@ export async function reconcile(
 				id,
 				directory,
 			);
-			next.bundles[id] = composed;
+			const { nativeDirectories, ...locked } = composed;
+			next.bundles[id] = locked;
 			if (!config.install.includes(id)) continue;
 			for (const member of composed.members) {
 				if (Object.hasOwn(next.installed, member.name))
@@ -157,20 +162,38 @@ export async function reconcile(
 					preserveTimestamps: true,
 				});
 				await applyInvocationPolicy(installed);
-				next.installed[member.name] = {
+				const entry = {
 					bundle: id,
 					directory: member.directory,
 					hash: await hashTree(installed),
 				};
+				next.installed[member.name] = entry;
+				// The lock keeps the portable hash; the receipt records the bytes this destination holds.
+				const expanded =
+					nativeDirectories.has(member.directory) &&
+					(await expandLinks({
+						skill: member.name,
+						staged: installed,
+						final: join(root, ".agents/skills", member.name),
+						mode: config.linkMode ?? "relative",
+					}));
+				receiptInstalled[member.name] = expanded
+					? { ...entry, hash: await hashTree(installed) }
+					: entry;
 			}
 		}
 		const parsedNext = lockSchema.parse(next);
 		if (frozen && !isDeepStrictEqual(current, parsedNext)) throw outOfDate();
 		let unchanged = 0;
-		for (const [name, entry] of Object.entries(next.installed)) {
+		for (const [name, entry] of Object.entries(receiptInstalled)) {
 			const path = join(root, ".agents/skills", name);
 			if ((await statOptional(path))?.isDirectory() && (await hashTree(path)) === entry.hash)
 				unchanged++;
+		}
+		// A receipt rebuilt from the lock cannot vouch for installed bytes: only exactly what was staged is unedited.
+		for (const name of unverified) {
+			const path = join(root, ".agents/skills", name);
+			if ((await hashTree(path)) !== receiptInstalled[name]?.hash) throw modified(name, path);
 		}
 		const removed = Object.keys(receipt.installed).filter(
 			(name) => !Object.hasOwn(next.installed, name),
@@ -179,7 +202,7 @@ export async function reconcile(
 			version: 1,
 			owner: paths.kind,
 			personalInitialized: receipt.personalInitialized || paths.kind === "local",
-			installed: next.installed,
+			installed: receiptInstalled,
 		};
 		const receiptText = jsonText(nextReceipt);
 		const configText = jsonText(config);
@@ -241,7 +264,8 @@ export async function reconcile(
 	}
 }
 
-async function preflight(root: string, receipt: InstallationReceipt): Promise<void> {
+/** Names of installed skills a lock-derived receipt cannot vouch for; they must match the staged bytes. */
+async function preflight(root: string, receipt: InstallationState): Promise<string[]> {
 	const skills = join(root, ".agents/skills");
 	const entry = await statOptional(skills);
 	if (entry) {
@@ -259,15 +283,15 @@ async function preflight(root: string, receipt: InstallationReceipt): Promise<vo
 					{ skill: name },
 				);
 	}
+	const unverified: string[] = [];
 	for (const [name, managed] of Object.entries(receipt.installed)) {
 		const path = join(skills, name);
 		const entry = await statOptional(path);
-		if (entry && (!entry.isDirectory() || (await hashTree(path)) !== managed.hash))
-			throw responseError(
-				"MANAGED_SKILL_MODIFIED",
-				`Managed skill was edited: ${path}. Back up or capture your edits before syncing.`,
-				{ skill: name, input: path },
-			);
+		if (!entry) continue;
+		if (!entry.isDirectory()) throw modified(name, path);
+		if ((await hashTree(path)) === managed.hash) continue;
+		if (receipt.fromLock) unverified.push(name);
+		else throw modified(name, path);
 	}
 
 	if ((await statOptional(join(root, ".claude/skills"))) && !(await hasClaudeLink(root)))
@@ -276,6 +300,14 @@ async function preflight(root: string, receipt: InstallationReceipt): Promise<vo
 			"Existing .claude/skills does not link to .agents/skills.",
 			{ input: ".claude/skills" },
 		);
+	return unverified;
+}
+function modified(name: string, path: string) {
+	return responseError(
+		"MANAGED_SKILL_MODIFIED",
+		`Managed skill was edited: ${path}. Back up or capture your edits before syncing.`,
+		{ skill: name, input: path },
+	);
 }
 async function hasClaudeLink(root: string): Promise<boolean> {
 	const path = join(root, ".claude/skills");
@@ -285,7 +317,7 @@ async function hasClaudeLink(root: string): Promise<boolean> {
 	);
 }
 
-export async function installationState(context: WorkspaceContext): Promise<InstallationReceipt> {
+export async function installationState(context: WorkspaceContext): Promise<InstallationState> {
 	const { root, paths, lock } = context;
 	const text = await readOptional(await regularPath(root, paths.receipt));
 	let receipt: InstallationReceipt;
@@ -336,5 +368,5 @@ export async function installationState(context: WorkspaceContext): Promise<Inst
 			`Restore ${paths.lock} before using this initialized personal workspace.`,
 			{ input: paths.lock },
 		);
-	return receipt;
+	return { ...receipt, fromLock: text === undefined };
 }

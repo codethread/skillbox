@@ -430,7 +430,10 @@ async function fileDigest(path: string): Promise<string | null> {
 		.digest("hex");
 }
 function configHash(config: Config): string {
-	return createHash("sha256").update(jsonText(config)).digest("hex");
+	// The link mode only changes installation, never the composed tree being patched.
+	return createHash("sha256")
+		.update(jsonText({ ...config, linkMode: undefined }))
+		.digest("hex");
 }
 async function preparedDirectory(
 	{ root, paths }: WorkspaceSnapshot,

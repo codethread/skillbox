@@ -31,6 +31,8 @@ export interface ComposedBundle {
 	members: Member[];
 	/** Digest before this workspace's own patches. */
 	sourceHash: string;
+	/** Member directories authored as native Skillbox skills, in this process only (never locked). */
+	nativeDirectories: Set<string>;
 }
 export interface Bundles {
 	/** Resolve missing registrations or explicitly refreshed contributions; never float existing pins. */
@@ -188,7 +190,12 @@ export function createBundles(git: PatchGit, configuredCache: string | undefined
 				try {
 					await mkdir(target, { recursive: true });
 					const members: Member[] = [];
-					async function merge(incoming: Member[], sourceRoot: string) {
+					const nativeDirectories = new Set<string>();
+					async function merge(
+						incoming: Member[],
+						sourceRoot: string,
+						native: ReadonlySet<string> = new Set(),
+					) {
 						for (const member of incoming) {
 							if (
 								members.some(
@@ -208,6 +215,8 @@ export function createBundles(git: PatchGit, configuredCache: string | undefined
 								{ recursive: true, preserveTimestamps: true },
 							);
 							members.push(member);
+							if (native.has(member.directory))
+								nativeDirectories.add(member.directory);
 						}
 					}
 					const nativePath = `${ctx.paths.directory}/${id}`;
@@ -220,7 +229,7 @@ export function createBundles(git: PatchGit, configuredCache: string | undefined
 							originPath(ctx, nativePath),
 							ctx.revision,
 						);
-						await merge(authored, native);
+						await merge(authored, native, new Set(authored.map((m) => m.directory)));
 						if (authored.length) await renderNativeSkills(native, authored, target);
 					}
 					const contributions = ctx.config.sources.filter((value) => value.id === id);
@@ -376,6 +385,7 @@ export function createBundles(git: PatchGit, configuredCache: string | undefined
 										contribution.omit?.[selected],
 									),
 									directory,
+									composed.nativeDirectories,
 								);
 							}
 						}
@@ -394,6 +404,9 @@ export function createBundles(git: PatchGit, configuredCache: string | undefined
 					);
 					return {
 						sourceHash,
+						nativeDirectories: new Set(
+							final.map((m) => m.directory).filter((d) => nativeDirectories.has(d)),
+						),
 						members: final.map((member) => ({
 							...(members.find(
 								(original) => original.directory === member.directory,
@@ -416,13 +429,13 @@ export function createBundles(git: PatchGit, configuredCache: string | undefined
 
 /** Inspect the producer's native sources, independent of install selection and personal config. */
 export async function nativeBundle(workspace: string, bundle: string) {
-	const { root, paths } = await selectWorkspace(workspace, "shared");
+	const { root, paths, config } = await selectWorkspace(workspace, "shared");
 	const path = `${paths.directory}/${bundleSchema.parse(bundle)}`;
 	const directory = await regularPath(root, path);
 	const members = await discover(directory, ".", path);
 	if (!members.length)
 		throw responseError("BUNDLE_NOT_FOUND", `No native skills in ${path}.`, { input: bundle });
-	return { root, paths, directory, members };
+	return { root, paths, config, directory, members };
 }
 
 export function isLocalSource(source: string): boolean {

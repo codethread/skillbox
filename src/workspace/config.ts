@@ -78,6 +78,8 @@ export const configSchema = z
 		install: z
 			.array(bundleSchema)
 			.refine((items) => new Set(items).size === items.length, "Duplicate install bundles."),
+		/** How native `{{link}}` paths are written when installing; relative when omitted. */
+		linkMode: z.enum(["relative", "absolute"]).optional(),
 	})
 	.superRefine((config, ctx) => {
 		const keys = config.sources.map(contributionIdentity);
@@ -136,6 +138,7 @@ export function withContribution(config: Config, incoming: Contribution, install
 		};
 	}
 	return {
+		...config,
 		sources: current
 			? config.sources.map((value) => (value === current ? next : value))
 			: [...config.sources, next],

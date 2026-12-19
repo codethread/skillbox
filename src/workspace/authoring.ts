@@ -9,7 +9,7 @@ import { regularTree } from "./patches.ts";
 const directives = z.object({
 	skillbox: z.strictObject({ omit: z.boolean().default(false) }).optional(),
 });
-const markdown = /\.(md|markdown)$/i;
+export const markdown = /\.(md|markdown)$/i;
 
 interface AuthoredFile {
 	/** Canonical path relative to the producer bundle. */
@@ -124,34 +124,44 @@ function validateIncludes(documents: Map<string, ReturnType<typeof parseMarkdown
 	for (const path of documents.keys()) visit(path);
 }
 
+/** The fence still open after this line, if any; fenced lines are literal text. */
+export function nextFence(fence: string | undefined, line: string): string | undefined {
+	const marker = /^ {0,3}(`{3,}|~{3,})(.*)/.exec(line);
+	if (!marker) return fence;
+	if (!fence) return marker[1];
+	return marker[1].startsWith(fence) && !marker[2].trim() ? undefined : fence;
+}
+
+/** Split leading YAML frontmatter from the body; `header` is empty when there is none. */
+export function splitFrontmatter(text: string): { header: string; data: unknown } {
+	// A horizontal rule without a closing delimiter is ordinary Markdown.
+	if (!/^\uFEFF?---[ \t]*\r?\n/.test(text) || !/\n---[ \t]*(?:\r?\n|$)/.test(text))
+		return { header: "", data: {} };
+	const { data, content } = parseFrontmatter(text);
+	return { header: text.slice(0, text.length - content.length), data };
+}
+
 function parseMarkdown(path: string, text: string) {
 	let header = "";
 	let omit = false;
-	// A horizontal rule without a closing delimiter is ordinary Markdown.
-	if (/^\uFEFF?---[ \t]*\r?\n/.test(text) && /\n---[ \t]*(?:\r?\n|$)/.test(text)) {
-		try {
-			const { data, content } = parseFrontmatter(text);
-			header = text.slice(0, text.length - content.length);
-			omit = directives.parse(data).skillbox?.omit ?? false;
-		} catch (cause) {
-			throw responseError(
-				"INVALID_SKILL_DIRECTIVE",
-				`Invalid frontmatter in ${path}: ${cause instanceof Error ? cause.message : String(cause)}`,
-				{ input: path },
-				cause,
-			);
-		}
+	try {
+		const split = splitFrontmatter(text);
+		header = split.header;
+		omit = directives.parse(split.data).skillbox?.omit ?? false;
+	} catch (cause) {
+		throw responseError(
+			"INVALID_SKILL_DIRECTIVE",
+			`Invalid frontmatter in ${path}: ${cause instanceof Error ? cause.message : String(cause)}`,
+			{ input: path },
+			cause,
+		);
 	}
 	const parts: (string | Include)[] = [];
 	const includes = new Set<string>();
 	let line = header.split("\n").length;
 	let fence: string | undefined;
 	for (const raw of text.slice(header.length).split(/(?<=\n)/)) {
-		const marker = /^ {0,3}(`{3,}|~{3,})(.*)/.exec(raw);
-		if (marker) {
-			if (!fence) fence = marker[1];
-			else if (marker[1].startsWith(fence) && !marker[2].trim()) fence = undefined;
-		}
+		fence = nextFence(fence, raw);
 		const directive =
 			!fence && /^ {0,3}\{\{include[ \t]+([^{}\r\n]+)\}\}[ \t]*(\r?\n)?$/.exec(raw);
 		if (directive) {
