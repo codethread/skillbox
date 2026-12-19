@@ -39,8 +39,8 @@
 			},
 			"pin": {
 				"type": "git",
-				"revision": "f028aa846c083d2979f62638c1c86a8b6c619704",
-				"tree": "a1ef9e7a97af626c3c481a4729f4013448321a23"
+				"revision": "03058ea3ebe2ea1077f05e37a2adcf2375c4d925",
+				"tree": "9df6412cf34b2d7ac7236b9a5da509a750a98e04"
 			}
 		}
 	},
@@ -64,7 +64,7 @@
 					"directory": "afk",
 					"source": "https://github.com/codethread/agents",
 					"path": "skillbox/ssj/afk",
-					"revision": "f028aa846c083d2979f62638c1c86a8b6c619704"
+					"revision": "03058ea3ebe2ea1077f05e37a2adcf2375c4d925"
 				},
 				{
 					"name": "blackbox-testing",
@@ -84,7 +84,7 @@
 					"directory": "declutter",
 					"source": "https://github.com/codethread/agents",
 					"path": "skillbox/coding/declutter",
-					"revision": "f028aa846c083d2979f62638c1c86a8b6c619704"
+					"revision": "03058ea3ebe2ea1077f05e37a2adcf2375c4d925"
 				},
 				{
 					"name": "domain-modeling",
@@ -98,14 +98,14 @@
 					"directory": "git-commit",
 					"source": "https://github.com/codethread/agents",
 					"path": "skillbox/coding/git-commit",
-					"revision": "f028aa846c083d2979f62638c1c86a8b6c619704"
+					"revision": "03058ea3ebe2ea1077f05e37a2adcf2375c4d925"
 				},
 				{
 					"name": "git-worktree-cleanup",
 					"directory": "git-worktree-cleanup",
 					"source": "https://github.com/codethread/agents",
 					"path": "skillbox/coding/git-worktree-cleanup",
-					"revision": "f028aa846c083d2979f62638c1c86a8b6c619704"
+					"revision": "03058ea3ebe2ea1077f05e37a2adcf2375c4d925"
 				},
 				{
 					"name": "grill-me",
@@ -126,66 +126,66 @@
 					"directory": "io-dependency-seams",
 					"source": "https://github.com/codethread/agents",
 					"path": "skillbox/coding/io-dependency-seams",
-					"revision": "f028aa846c083d2979f62638c1c86a8b6c619704"
+					"revision": "03058ea3ebe2ea1077f05e37a2adcf2375c4d925"
 				},
 				{
 					"name": "purge",
 					"directory": "purge",
 					"source": "https://github.com/codethread/agents",
 					"path": "skillbox/coding/purge",
-					"revision": "f028aa846c083d2979f62638c1c86a8b6c619704"
+					"revision": "03058ea3ebe2ea1077f05e37a2adcf2375c4d925"
 				},
 				{
 					"name": "rich-response",
 					"directory": "rich-response",
 					"source": "https://github.com/codethread/agents",
 					"path": "skillbox/discussion/rich-response",
-					"revision": "f028aa846c083d2979f62638c1c86a8b6c619704"
+					"revision": "03058ea3ebe2ea1077f05e37a2adcf2375c4d925"
 				},
 				{
 					"name": "robustness",
 					"directory": "robustness",
 					"source": "https://github.com/codethread/agents",
 					"path": "skillbox/coding/robustness",
-					"revision": "f028aa846c083d2979f62638c1c86a8b6c619704"
+					"revision": "03058ea3ebe2ea1077f05e37a2adcf2375c4d925"
 				},
 				{
 					"name": "ssj",
 					"directory": "ssj",
 					"source": "https://github.com/codethread/agents",
 					"path": "skillbox/ssj/ssj",
-					"revision": "f028aa846c083d2979f62638c1c86a8b6c619704"
+					"revision": "03058ea3ebe2ea1077f05e37a2adcf2375c4d925"
 				},
 				{
 					"name": "ssj-coordinator",
 					"directory": "ssj-coordinator",
 					"source": "https://github.com/codethread/agents",
 					"path": "skillbox/ssj/ssj-coordinator",
-					"revision": "f028aa846c083d2979f62638c1c86a8b6c619704"
+					"revision": "03058ea3ebe2ea1077f05e37a2adcf2375c4d925"
 				},
 				{
 					"name": "ssj-worker",
 					"directory": "ssj-worker",
 					"source": "https://github.com/codethread/agents",
 					"path": "skillbox/ssj/ssj-worker",
-					"revision": "f028aa846c083d2979f62638c1c86a8b6c619704"
+					"revision": "03058ea3ebe2ea1077f05e37a2adcf2375c4d925"
 				},
 				{
 					"name": "sup",
 					"directory": "sup",
 					"source": "https://github.com/codethread/agents",
 					"path": "skillbox/ssj/sup",
-					"revision": "f028aa846c083d2979f62638c1c86a8b6c619704"
+					"revision": "03058ea3ebe2ea1077f05e37a2adcf2375c4d925"
 				},
 				{
 					"name": "typescript",
 					"directory": "typescript",
 					"source": "https://github.com/codethread/agents",
 					"path": "skillbox/dev/typescript",
-					"revision": "f028aa846c083d2979f62638c1c86a8b6c619704"
+					"revision": "03058ea3ebe2ea1077f05e37a2adcf2375c4d925"
 				}
 			],
-			"sourceHash": "5c1f4b4b28d716d5160f6e94760114fc454cfde8d9d8cd8f14485d1e919a9fd6"
+			"sourceHash": "6c4ff112125896a2039747fb760037cdade8ad9633418328880c17d55c22b235"
 		},
 		"local": {
 			"members": [
@@ -196,7 +196,7 @@
 					"path": "skillbox/local/release"
 				}
 			],
-			"sourceHash": "f8fcca1a001557c6877285ea45ae3a23df765e0feb61a699c0400b6081a4893d"
+			"sourceHash": "0bb38ed7d0041a825ad48933bc6358c15b2d61591907e9f59a58402ff5647d35"
 		},
 		"pstack": {
 			"members": [
@@ -617,7 +617,7 @@
 		"blackbox-testing": {
 			"bundle": "development",
 			"directory": "blackbox-testing",
-			"hash": "30041f0b2f7ed2687e9a71f8bd539075d7a6beb714addfbeb18f42275867a705"
+			"hash": "89e1490856c990d97f9a0ee260edc8c72f0fbf9c6a32fdadf734e2a4468e3f4c"
 		},
 		"codebase-design": {
 			"bundle": "development",
@@ -657,7 +657,7 @@
 		"io-dependency-seams": {
 			"bundle": "development",
 			"directory": "io-dependency-seams",
-			"hash": "4562c220cca49e92259ecbe29f3d063e5b62bd6bff94f35669a85f97e852fdff"
+			"hash": "94dbc71ff86862125fdaf80c3968f755dbbe3127736428fea56f11585ce2fb2a"
 		},
 		"purge": {
 			"bundle": "development",
@@ -667,7 +667,7 @@
 		"rich-response": {
 			"bundle": "development",
 			"directory": "rich-response",
-			"hash": "c3bbfeda03d50da7cdb1a7a855ef960d2441a8617fdef5956d3f6012ab617d50"
+			"hash": "981ea2127c946a15cee7ad33977be943a8067cf0431499107c0496be245ddb8c"
 		},
 		"robustness": {
 			"bundle": "development",
@@ -677,17 +677,17 @@
 		"ssj": {
 			"bundle": "development",
 			"directory": "ssj",
-			"hash": "86768924c04a9ad39c8cfdfcf43b6ba5512d3bd06d6b387f5f103dd9b4ec4ba0"
+			"hash": "bb6a71cac3c834359d3172749e7d193bcfc705f47cb56c68a46c503aa7169644"
 		},
 		"ssj-coordinator": {
 			"bundle": "development",
 			"directory": "ssj-coordinator",
-			"hash": "7cf7a19ea83906c91c558c201783ccd42022fb43cc63f58d3adb14ef42025676"
+			"hash": "c179c6e28ea8cad8410dbea7e5822b768200fdaf72cf5f34bb0558d854cae53a"
 		},
 		"ssj-worker": {
 			"bundle": "development",
 			"directory": "ssj-worker",
-			"hash": "d52aad00860fcd1f1facfae4102de405a0483a719368f21e41f2722bfdaa41a3"
+			"hash": "fafe0219fd6aa87b8771d0070e364aa6f00f7266bb55322df2a5ae4e22da6a31"
 		},
 		"sup": {
 			"bundle": "development",
@@ -702,7 +702,7 @@
 		"release": {
 			"bundle": "local",
 			"directory": "release",
-			"hash": "dc23d0d3d91f696768ecdd99c329e7a497327cdc9a593046d790a15e3a91db96"
+			"hash": "f2eae1db6e3f00f0427bcdfd7974d681f2752953d03498c1f8f1406a9854a115"
 		},
 		"architect": {
 			"bundle": "pstack",

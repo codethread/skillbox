@@ -7,7 +7,7 @@ description: Prepare, publish, and verify @codethread/skillbox releases through 
 
 Release only `@codethread/skillbox`. Repository-local skills are not npm packages. Publishing is irreversible: obtain user agreement on the version and release scope before bumping or publishing. Loading this skill alone is not permission to publish.
 
-Run commands from the repository root with Bun, Node.js, npm, Git, and (for GitHub releases) `gh` available. Set `SKILL_DIR` to the directory containing this file; after sync it is normally `.agents/skills/release`. The [verification script](scripts/verify-release.ts) works from either the source or installed skill directory.
+Run commands from the repository root with Bun, Node.js, npm, Git, and (for GitHub releases) `gh` available. Set `SKILL_DIR` to the directory containing this file; after sync it is normally `.agents/skills/release`. The [verification script]({{link scripts/verify-release.ts}}) works from either the source or installed skill directory.
 
 ## Prepare
 

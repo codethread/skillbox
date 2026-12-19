@@ -11,4 +11,4 @@ description: Use when testing a CLI through its public command boundary with rea
 4. Use inline snapshots for readable text payloads; use external snapshots when escaping obscures the content.
 5. Remove the disposable directory after the test, including when assertions fail.
 
-Before finishing, check [the filesystem assertions](references/filesystem.md).
+Before finishing, check [the filesystem assertions]({{link references/filesystem.md}}).
