@@ -124,14 +124,6 @@ function validateIncludes(documents: Map<string, ReturnType<typeof parseMarkdown
 	for (const path of documents.keys()) visit(path);
 }
 
-/** The fence still open after this line, if any; fenced lines are literal text. */
-export function nextFence(fence: string | undefined, line: string): string | undefined {
-	const marker = /^ {0,3}(`{3,}|~{3,})(.*)/.exec(line);
-	if (!marker) return fence;
-	if (!fence) return marker[1];
-	return marker[1].startsWith(fence) && !marker[2].trim() ? undefined : fence;
-}
-
 /** Split leading YAML frontmatter from the body; `header` is empty when there is none. */
 export function splitFrontmatter(text: string): { header: string; data: unknown } {
 	// A horizontal rule without a closing delimiter is ordinary Markdown.
@@ -161,7 +153,11 @@ function parseMarkdown(path: string, text: string) {
 	let line = header.split("\n").length;
 	let fence: string | undefined;
 	for (const raw of text.slice(header.length).split(/(?<=\n)/)) {
-		fence = nextFence(fence, raw);
+		const marker = /^ {0,3}(`{3,}|~{3,})(.*)/.exec(raw);
+		if (marker) {
+			if (!fence) fence = marker[1];
+			else if (marker[1].startsWith(fence) && !marker[2].trim()) fence = undefined;
+		}
 		const directive =
 			!fence && /^ {0,3}\{\{include[ \t]+([^{}\r\n]+)\}\}[ \t]*(\r?\n)?$/.exec(raw);
 		if (directive) {

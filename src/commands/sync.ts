@@ -175,7 +175,7 @@ export async function reconcile(
 						skill: member.name,
 						staged: installed,
 						final: join(root, ".agents/skills", member.name),
-						mode: config.linkMode ?? "relative",
+						mode: config.linkMode,
 					}));
 				receiptInstalled[member.name] = expanded
 					? { ...entry, hash: await hashTree(installed) }

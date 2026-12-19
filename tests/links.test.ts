@@ -37,13 +37,13 @@ async function author(root: string, tracking = ".skillbox") {
 				"Read {{link ./guide.md}} then [the guide]({{link ./guide.md}}).",
 				"Nested: [x]({{link references/deep/note.md}}) and {{link ./my notes.md}}.",
 				'Spaced: [n]({{link ./my notes.md}}) and [t]({{link ./my notes.md}} "Title").',
-				"{{include frag.md}}",
+				"{{include ../shared/frag.md}}",
 			].join("\n"),
 		),
 	);
 	await put(team, "lead/guide.md", "# Guide\nBack: {{link ./SKILL.md}}\n");
 	await put(team, "lead/my notes.md", "notes\n");
-	await put(team, "lead/frag.md", hidden + "Fragment links {{link ./guide.md}}.\n");
+	await put(team, "shared/frag.md", hidden + "Fragment links {{link ./guide.md}}.\n");
 	await put(
 		team,
 		"lead/references/deep/note.md",
@@ -54,25 +54,36 @@ async function author(root: string, tracking = ".skillbox") {
 	return team;
 }
 
-test("render writes relative paths by default, in code-safe text, with nested targets", async () => {
+test("render resolves nested links relative to their installed file and preserves code examples", async () => {
 	const f = await fixture();
 	roots.push(f.root);
 	const team = await author(f.client);
-	await put(
-		team,
-		"lead/literal.md",
-		[
-			"---",
-			'title: "{{link ./guide.md}}"',
-			"---",
-			"Inline `{{link ./guide.md}}` and ``{{link ./nope.md}}`` stay literal.",
-			"```md",
-			"{{link ./nope.md}}",
-			"```",
-			"[ordinary](guide.md) and {{ link ./guide.md }} stay too.",
-			"",
-		].join("\n"),
-	);
+	const literal = [
+		"---",
+		'title: "{{link ./guide.md}}"',
+		"---",
+		"Inline `{{link ./guide.md}}` and ``{{link ./nope.md}}`` stay literal.",
+		"```md",
+		"{{link ./nope.md}}",
+		"```",
+		"[ordinary](guide.md) and {{ link ./guide.md }} stay too.",
+		"",
+		"    {{link ./indented.md}}",
+		"",
+		"> ~~~md",
+		"> {{link ./quoted.md}}",
+		"> ~~~",
+		"",
+		"- Nested example",
+		"",
+		"    ~~~",
+		"    {{link ./list.md}}",
+		"    ~~~",
+		"",
+		"```literal {{link ./span.md}}```",
+		"",
+	].join("\n");
+	await put(team, "lead/literal.md", literal + "Follow {{link ./guide.md}}\n");
 	const before = await snapshot(join(f.client, ".skillbox"));
 	const result = success(await run(f.client, f.cache, "render", "team"));
 	const out = join(f.client, ".skillbox/.render/team/lead");
@@ -93,19 +104,7 @@ test("render writes relative paths by default, in code-safe text, with nested ta
 		"Up: [skill](../../SKILL.md), sibling ./other.markdown, script ../../run.sh\n",
 	);
 	expect(await read(out, "references/deep/other.markdown")).toBe("../../guide.md\n");
-	expect(await read(out, "literal.md")).toBe(
-		[
-			"---",
-			'title: "{{link ./guide.md}}"',
-			"---",
-			"Inline `{{link ./guide.md}}` and ``{{link ./nope.md}}`` stay literal.",
-			"```md",
-			"{{link ./nope.md}}",
-			"```",
-			"[ordinary](guide.md) and {{ link ./guide.md }} stay too.",
-			"",
-		].join("\n"),
-	);
+	expect(await read(out, "literal.md")).toBe(literal + "Follow ./guide.md\n");
 	// The authored source is untouched.
 	const after = await snapshot(join(f.client, ".skillbox"));
 	delete (after as Record<string, unknown>)[".render"];
@@ -389,6 +388,13 @@ test("patches apply to portable text before links are written", async () => {
 	const edited = join(prepared.editable, "skills/lead/guide.md");
 	expect(await read(edited)).toBe("# Guide\nBack: {{link ./SKILL.md}}\n");
 	await put(edited, "", "# Guide\nConsumer: {{link ./SKILL.md}} and {{link ./run.sh}}\n");
+	// A mode change does not invalidate a patch prepared against the portable source.
+	const settings = await json(join(f.client, ".skillbox/config.json"));
+	await put(
+		f.client,
+		".skillbox/config.json",
+		JSON.stringify({ ...settings, linkMode: "absolute" }),
+	);
 	success(await run(f.client, f.cache, "patch", "capture", "work", "--from", prepared.workspace));
 	const manifestPath = join(f.client, ".skillbox/patches/work/lead/patch.toml");
 	const manifest = parse(await read(manifestPath)) as {
@@ -396,13 +402,13 @@ test("patches apply to portable text before links are written", async () => {
 	};
 	for (const value of Object.values(manifest.files)) value.intent = "Consumer wording.";
 	await put(manifestPath, "", stringify(manifest));
-	const lockBefore = await read(f.client, ".skillbox/lock.json");
 	success(await run(f.client, f.cache, "sync"));
 	const installed = join(f.client, ".agents/skills/lead");
-	expect(await read(installed, "guide.md")).toBe("# Guide\nConsumer: ./SKILL.md and ./run.sh\n");
-	expect(await read(f.client, ".skillbox/lock.json")).not.toBe("");
-	expect(JSON.parse(await read(f.client, ".skillbox/lock.json")).installed.lead.hash).not.toBe(
-		JSON.parse(lockBefore).installed.lead.hash,
+	expect(await read(installed, "guide.md")).toBe(
+		`# Guide\nConsumer: ${join(installed, "SKILL.md")} and ${join(installed, "run.sh")}\n`,
 	);
+	await put(f.client, ".skillbox/config.json", JSON.stringify(settings));
+	success(await run(f.client, f.cache, "sync", "--frozen"));
+	expect(await read(installed, "guide.md")).toBe("# Guide\nConsumer: ./SKILL.md and ./run.sh\n");
 	expect(success(await run(f.client, f.cache, "sync", "--frozen")).status).toBe("unchanged");
 });

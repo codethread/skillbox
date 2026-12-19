@@ -6,6 +6,7 @@
       "name": "@codethread/skillbox",
       "devDependencies": {
         "@codethread/cli-changelog": "0.1.1",
+        "@lezer/markdown": "1.8.3",
         "@types/bun": "^1.4.4",
         "commander": "^15.1.0",
         "gray-matter": "^4.0.3",
@@ -24,6 +25,12 @@
   },
   "packages": {
     "@codethread/cli-changelog": ["@codethread/cli-changelog@0.1.1", "", { "peerDependencies": { "zod": "^4.6.5" }, "bin": { "cli-changelog": "src/cli.ts" } }, "sha512-PDJO+jcSHf50IiRR3RYe9RCKB7sSeVDx9u9fwOadhnJeDoTFwVzYW/KPDSm4FSdc4Ha94vAhIK+CUhmWO+WDOg=="],
+
+    "@lezer/common": ["@lezer/common@1.5.7", "", {}, "sha512-3+3PN+M/3xSjrlQz8/wBPOl+JYGJ+G37ZszHfnhphFwj41qPUPxsz4WEic3ZyVpL23rX1qefaGqz0lA7jGUqwg=="],
+
+    "@lezer/highlight": ["@lezer/highlight@1.2.5", "", { "dependencies": { "@lezer/common": "^1.3.0" } }, "sha512-O1GMVKgtf5YspFaRzpmqkVgMtIk2HG9uMAbH6wdAIdNh3TVzCsch/+cRi+6l2//UGDKe6NB9BW3cvuR5ezMQ0w=="],
+
+    "@lezer/markdown": ["@lezer/markdown@1.8.3", "", { "dependencies": { "@lezer/common": "^1.5.0", "@lezer/highlight": "^1.0.0" } }, "sha512-rI5BN6IpWmigtUPwvWvFck8/nptMhyYshEKCnyponMu8B+lBlt1d9rMbwHm4ejS+wd1fwd6P7hgAWZirfZ1lYg=="],
 
     "@oxfmt/binding-android-arm-eabi": ["@oxfmt/binding-android-arm-eabi@0.82.0", "", { "os": "android", "cpu": "arm" }, "sha512-VCKu4THx21RKLm6GskANVuZq3TMq9d6FPtGMlZuVKKmCt/J2qJmhULkHZ04c7OdcddxgnuxZRiXI9IkrzWKotA=="],
 

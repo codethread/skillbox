@@ -118,7 +118,7 @@ export async function render(input: {
 				skill: name,
 				staged: installed,
 				final: join(directory, name),
-				mode: native.config?.linkMode ?? "relative",
+				mode: native.config?.linkMode,
 			});
 			skills.push({
 				name,

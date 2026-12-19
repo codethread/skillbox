@@ -1,10 +1,10 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { join, posix } from "node:path";
+import { parser } from "@lezer/markdown";
 import { ResponseError, type ResponseErrorItem } from "../response.ts";
-import { markdown, nextFence, splitFrontmatter } from "./authoring.ts";
+import { markdown, splitFrontmatter } from "./authoring.ts";
+import type { Config } from "./config.ts";
 import { regularTree } from "./patches.ts";
-
-export type LinkMode = "relative" | "absolute";
 
 interface Directive {
 	/** Offset of `{{link` in the Markdown text. */
@@ -23,12 +23,11 @@ export async function expandLinks(input: {
 	skill: string;
 	staged: string;
 	final: string;
-	mode: LinkMode;
+	mode: Config["linkMode"];
 }): Promise<boolean> {
-	const { skill, staged, final, mode } = input;
+	const { skill, staged, final, mode = "relative" } = input;
 	const files = await regularTree(staged);
 	const known = new Set(files);
-	const directories = new Set(files.flatMap((path) => ancestors(path)));
 	const errors: ResponseErrorItem[] = [];
 	const rewrites: { path: string; text: string }[] = [];
 
@@ -68,13 +67,14 @@ export async function expandLinks(input: {
 				problem("LINK_PATH_UNSAFE", `${name} leaves the skill directory.`);
 			} else if (known.has(target)) {
 				const rendered =
-					mode === "absolute"
-						? join(final, ...target.split("/"))
-						: relativePath(path, target, name);
+					mode === "absolute" ? join(final, target) : relativePath(path, target, name);
 				output +=
 					text.slice(cursor, directive.start) + destination(text, directive, rendered);
 				cursor = directive.end;
-			} else if (target === "." || directories.has(target.replace(/\/$/, ""))) {
+			} else if (
+				target === "." ||
+				files.some((file) => file.startsWith(posix.join(target, "/")))
+			) {
 				problem("LINK_TARGET_NOT_FILE", `${name} is a directory, not a file.`);
 			} else
 				problem("LINK_TARGET_NOT_FOUND", `${name} does not exist in the installed skill.`);
@@ -89,59 +89,47 @@ export async function expandLinks(input: {
 
 // -----------------------------------------------------------------------------
 
-function ancestors(path: string): string[] {
-	const parts = path.split("/").slice(0, -1);
-	return parts.map((_, index) => parts.slice(0, index + 1).join("/"));
-}
-
 /** A path from the containing file, keeping an authored leading `./`. */
 function relativePath(file: string, target: string, authored: string): string {
 	const path = posix.relative(posix.dirname(file), target);
 	return authored.startsWith("./") && !path.startsWith("../") ? `./${path}` : path;
 }
 
-/** Link destinations containing spaces or brackets need angle brackets; bare paths never do. */
+/** Keep spaces and parentheses in Markdown destinations without quoting plain paths. */
 function destination(text: string, { start, end }: Directive, path: string): string {
-	const before = text.slice(0, start);
-	const after = text.slice(end);
-	const bracketed = before.endsWith("<") && after.startsWith(">");
-	const link = before.endsWith("](") && /^(?:\)|[ \t]+["'(])/.test(after);
-	if (bracketed || (link && /[\s()<>]/.test(path))) return bracketed ? path : `<${path}>`;
-	return path;
+	if (!/[\s()<>]/.test(path)) return path;
+	const link =
+		/\]\([ \t]*$/.test(text.slice(0, start)) && /^[ \t]*(?:\)|["'(])/.test(text.slice(end));
+	return link ? `<${path}>` : path;
 }
 
 function findDirectives(text: string): Directive[] {
-	const literal = maskLiteral(text);
+	const { header } = splitFrontmatter(text);
+	const body = text.slice(header.length);
+	const tree = parser.parse(body);
+	// Inspect the surrounding Markdown without reformatting any authored bytes.
+	function insideCode(offset: number) {
+		const node = tree.cursorAt(offset, 1);
+		do {
+			if (
+				node.name === "InlineCode" ||
+				node.name === "FencedCode" ||
+				node.name === "CodeBlock"
+			)
+				return true;
+		} while (node.parent());
+		return false;
+	}
+
 	const found: Directive[] = [];
-	for (const match of literal.matchAll(/\{\{link(?![\w-])([^{}\r\n]*)(\}\})?/g)) {
-		const name = match[1].trim();
+	for (const match of body.matchAll(/\{\{link(?![\w-])([^{}\r\n]*)(\}\})?/g)) {
+		if (insideCode(match.index)) continue;
+		const start = header.length + match.index;
 		found.push({
-			start: match.index,
-			end: match.index + match[0].length,
-			name: match[2] && /^[ \t]/.test(match[1]) ? name : undefined,
+			start,
+			end: start + match[0].length,
+			name: match[2] && /^[ \t]/.test(match[1]) ? match[1].trim() : undefined,
 		});
 	}
 	return found;
-}
-
-/** Blank the frontmatter, fenced blocks and inline code, keeping offsets and line breaks. */
-function maskLiteral(text: string): string {
-	const blank = (value: string) => value.replace(/[^\r\n]/g, " ");
-	const header = splitFrontmatter(text).header.length;
-	let fence: string | undefined;
-	const lines = text
-		.slice(header)
-		.split(/(?<=\n)/)
-		.map((line) => {
-			const open = fence;
-			fence = nextFence(fence, line);
-			return open || fence ? blank(line) : line;
-		});
-	// Code spans cannot cross a blank line.
-	const body = lines
-		.join("")
-		.split(/(\r?\n[ \t]*\r?\n)/)
-		.map((part) => part.replace(/(?<!`)(`+)(?!`)[\s\S]*?(?<!`)\1(?!`)/g, blank))
-		.join("");
-	return blank(text.slice(0, header)) + body;
 }
