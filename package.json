@@ -44,7 +44,7 @@
 	"devDependencies": {
 		"@codethread/cli-changelog": "0.1.1",
 		"@lezer/markdown": "1.8.3",
-		"@types/bun": "^1.4.4",
+		"@types/bun": "^1.5.0",
 		"commander": "^15.1.0",
 		"gray-matter": "^4.0.3",
 		"husky": "9.1.7",
@@ -64,5 +64,5 @@
 	"engines": {
 		"node": ">=22.20.0"
 	},
-	"packageManager": "bun@1.4.2"
+	"packageManager": "bun@1.5.0"
 }
