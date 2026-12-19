@@ -82,7 +82,25 @@ Includes work in every installed Markdown file of a native skill, not only `SKIL
 {{include ../../shared/style.md}}
 ```
 
-Skillbox preserves the including file's frontmatter and inserts only the bodies of included files, without their leading blank lines. Include expansion leaves supporting files without directives unchanged; omitted files are not installed. Ordinary links stay as written, so make them relative to the installed file that contains them. Skillbox expands native skills before patches, including when another project imports the bundle. Raw `add skills` sources stay verbatim.
+Skillbox preserves the including file's frontmatter and inserts only the bodies of included files, without their leading blank lines. Skillbox expands includes before patches, including when another project imports the bundle. Raw `add skills` sources stay verbatim.
+
+### Link to a file the agent can open later
+
+Use `{{link ./path.md}}` to check that a file ships with the skill. In `review/SKILL.md` you can point to the supporting file above.
+
+```markdown
+For style questions, read [the style guide]({{link ./references/style.md}}).
+```
+
+Skillbox replaces the directive with the path alone. You can also use it in prose. Ordinary Markdown links stay as written. Use inline code or fenced code blocks to show a directive literally.
+
+Write the path relative to the **installed Markdown file containing the link**. For example, `references/style.md` can use `{{link ../reporting.md}}` to reach `reporting.md` in the skill root. This rule also applies to text inserted by an include. After applying patches, Skillbox checks that the target is a regular file inside the same skill. A missing, omitted or unsafe target stops the install before it replaces existing files.
+
+Paths are relative by default. To emit absolute paths, set `"linkMode": "absolute"` in the consumer's active `config.json` and run `skillbox sync`. Set it to `"relative"` or remove the field to switch back. The consumer's choice applies to local and imported Skillbox skills. Both `.agents/skills` and `.claude/skills` use the same files.
+
+After moving or copying a checkout with absolute links, run `skillbox sync --frozen` to refresh them against the new location. The lockfile and prepared patches stay portable.
+
+### Preview a native bundle
 
 Inspect native sources in the producer workspace before installing anything. These commands work without a config or lockfile:
 
@@ -97,7 +115,7 @@ skillbox render development review --output /tmp/review-preview
 
 `files` lists bundle-relative paths in order. Each row shows the owning skill (`null` outside skill directories), the `omit` setting, direct `includes` and direct users in `includedBy`. The two path filters follow all levels and exclude the starting file. Combine filters to narrow the result. Use `--limit` and `--offset` to page through `data.files` until `data.nextOffset` is null.
 
-`render` writes the tree `sync` would install for the bundle's native skills, before patches. By default it renders every native skill and replaces `.skillbox/.render/<bundle>/` on each run. Pass skill names to narrow the preview. Use `--output <dir>` for a missing or empty directory; relative paths resolve from the workspace. Keep custom output outside the tracking and installed skill directories, or under the tracking directory's `.render/`.
+`render` writes the tree `sync` would install for the bundle's native skills, before patches. It checks link targets in the preview and uses the shared config's `linkMode`. Absolute links point inside the preview. By default it renders every native skill and replaces `.skillbox/.render/<bundle>/` on each run. Pass skill names to narrow the preview. Use `--output <dir>` for a missing or empty directory; relative paths resolve from the workspace. Keep custom output outside the tracking and installed skill directories, or under the tracking directory's `.render/`.
 
 The JSON result gives the absolute `data.directory`, plus each skill's name, absolute directory and sorted relative file paths in `data.skills`. Open the files there to check links and references. [Ignore `.render/` in Git](#what-to-commit). Sources, installed skills and lockfiles are unchanged. Run `skillbox sync` to install.
 

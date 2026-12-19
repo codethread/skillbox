@@ -27,7 +27,9 @@ Use `local` for repository-specific maintainer skills, such as `.skillbox/local/
 
 ## Assemble and preview instructions
 
-For instructions every invocation needs, put `{{include ./checks.md}}` on its own line in a native `SKILL.md`. Includes work in any installed Markdown file of a native skill, so a `references/` file can be a one-line include stub of shared text. Includes can nest. Each path resolves from its containing file inside the same producer bundle. Only the included body is inserted, without its leading blank lines. To keep a supporting file out of the distribution, add `skillbox: { omit: true }` to its YAML frontmatter. Leave optional references as ordinary links relative to the installed file that contains them.
+For instructions every invocation needs, put `{{include ./checks.md}}` on its own line in a native `SKILL.md`. Includes work in any installed Markdown file of a native skill, so a `references/` file can be a one-line include stub of shared text. Includes can nest. Each path resolves from its containing file inside the same producer bundle. Only the included body is inserted, without its leading blank lines. To keep a supporting file out of the distribution, add `skillbox: { omit: true }` to its YAML frontmatter.
+
+For an on-demand reference, use `[checklist]({{link ./references/checklist.md}})` to validate the target. Write paths relative to the installed file containing the link, even in included text. Targets must remain regular files in that skill after patches. The consumer's `linkMode` chooses relative paths by default or absolute paths at installation. Ordinary links stay literal.
 
 Use `skillbox files <bundle> --includes <skill-dir>/SKILL.md` to follow dependencies and `skillbox files <bundle> --used-by <skill-dir>/checks.md` before changing a shared fragment. Paths are bundle-relative. Check `--omitted` and follow `data.nextOffset` with `--offset` until null.
 

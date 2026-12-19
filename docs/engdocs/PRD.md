@@ -114,7 +114,7 @@ Partial-result reporting does not authorize continuing mutations after a failure
 - **And** both commands accept an optional `--ref` and select the destination for installation by default,
 - **And** `--no-install` leaves the installation list unchanged.
 
-Config has `{sources: Contribution[], install: string[]}`. A contribution has `type`, destination `id`, `source`, and optional `ref`. Raw `skills` contributions require `path`. Skillbox contributions may specify upstream `bundles`; omitting that field or CLI `--bundle` selects every published source bundle. This applies to local and remote sources independently of the producer's `install` list. Existing pick/omit, collision, and pin rules still apply.
+Config has `{sources: Contribution[], install: string[], linkMode?: "relative" | "absolute"}`. A contribution has `type`, destination `id`, `source`, and optional `ref`. Raw `skills` contributions require `path`. Skillbox contributions may specify upstream `bundles`; omitting that field or CLI `--bundle` selects every published source bundle. This applies to local and remote sources independently of the producer's `install` list. Existing pick/omit, collision, and pin rules still apply.
 
 ### Select incoming skills
 
@@ -144,10 +144,23 @@ Raw CLI selectors repeat (`--pick a --pick b`, or `--omit x`). Skillbox CLI sele
 - **Then** it expands the included bodies recursively in place before patches, resolving each path from the including file within the same producer bundle,
 - **And** it preserves the including file's frontmatter, ordinary links, authored sources and files without directives,
 - **And** supporting files are distributed by default, while `skillbox.omit: true` in supporting Markdown frontmatter excludes the standalone file without preventing inclusion,
-- **And** frozen sync reproduces the rendered output, and a shared edit reaches all including skills on local sync or after accepting a pinned update.
+- **And** frozen sync reproduces the rendered output for the selected mode and destination, and a shared edit reaches all including skills on local sync or after accepting a pinned update.
 
 - **When** an include is missing, unsafe or cyclic,
 - **Then** Skillbox reports a structured error with the source location and identifies the chain for a cycle.
+
+### Link to files in the installed skill
+
+- **Given** a native skill contains `{{link ./path.md}}` in the body of `SKILL.md` or supporting Markdown, including content imported through a Skillbox bundle,
+- **When** I install it with `add` or `sync`,
+- **Then** Skillbox replaces each directive with a path to a regular file in the same skill, resolved from the installed file containing the directive after includes, omissions and patches,
+- **And** frontmatter, inline and fenced code examples, ordinary links and raw `add skills` imports retain their literal link text,
+- **And** a missing, omitted or unsafe target produces a structured error with its location before Skillbox replaces the installation.
+
+- **When** I choose `linkMode` in the consumer's active config,
+- **Then** `relative` (the default) emits paths relative to the containing file and `absolute` emits paths into the consumer's installed skill,
+- **And** both modes validate the same targets and share one installation through the `.claude/skills` symlink to `.agents/skills`,
+- **And** the lock and patches stay portable so `sync --frozen` can render the selected mode in a different checkout without rewriting the lock.
 
 ### Inspect and preview authored skills
 
@@ -157,6 +170,7 @@ Raw CLI selectors repeat (`--pick a --pick b`, or `--omit x`). Skillbox CLI sele
 
 - **When** I run `skillbox render <bundle> [skill...]`,
 - **Then** I get the tree sync would install for the native skills before patches, for all native skills or just those I name, and the result lists the output directory and files per skill,
+- **And** link directives are checked against the preview tree and use the shared config's mode, with absolute paths pointing into the preview directory,
 - **And** each run replaces `<tracking-directory>/.render/<bundle>/` by default; `.render/` is scratch output to ignore in Git,
 - **And** `--output <dir>` accepts a missing or empty directory outside the tracking and installed skill directories or under the tracking directory's `.render/`, and rejects other destinations without clearing them,
 - **And** both authoring commands work without an installation and leave sources, installation and lockfiles untouched.

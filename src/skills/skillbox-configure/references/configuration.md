@@ -57,7 +57,7 @@ This imports all shared bundles except `pstack`'s `poteto-mode` skill and adds s
 
 To switch to shared config, move `.skillbox/.local/config.json` out of its active path and sync. Restore it and sync to return to personal config. Keep private state through both switches.
 
-The config has two fields, `sources` and `install`.
+Config requires `sources` and `install`. Optional `linkMode` controls how this consumer renders `{{link ./path.md}}` directives. Use `"relative"` (the default) for paths relative to each installed Markdown file or `"absolute"` for paths rooted in this installation. Both modes check that targets exist within the skill. Run `skillbox sync` after switching modes or moving a checkout with absolute links. Ordinary Markdown links keep their authored paths.
 
 Each contribution has `type`, destination `id`, repository/path `source`, and optional `ref`:
 
