@@ -2,6 +2,23 @@
 
 All notable changes to Skillbox since 0.1.0 are documented in this file.
 
+## 0.8.0
+
+### Changes
+
+- Validate file references in native skills with {{link ./path.md}}. (8648709)
+
+    Use `[guide]({{link ./references/guide.md}})` in `SKILL.md` or supporting Markdown. Skillbox resolves each path from the installed file containing it after includes, omissions and patches. A missing file or a target outside the skill stops installation. Ordinary Markdown links and raw skills imports stay as written.
+
+    - **Breaking:** In native skill Markdown, {{link ...}} outside code and frontmatter now has directive syntax.
+    - **Adoption (optional):** Upgrade consumers before using directives in a shared bundle. Put literal examples in inline code or fenced code blocks.
+
+- Choose relative or absolute paths at installation. (ff3896b)
+
+    The active consumer config defaults to relative paths. Set "linkMode" to "absolute" and run skillbox sync to write paths into the installed skill. The render command uses the shared config and points absolute paths into the preview. Locks and patches stay portable.
+
+    - **Adoption (optional):** After moving a checkout that uses absolute paths, run skillbox sync --frozen to refresh them without rewriting the lock.
+
 ## 0.7.0
 
 ### Changes
